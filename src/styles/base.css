@@ -1,0 +1,49 @@
+/* 基础样式：变量、页面重置、菜单通用组件、暂停菜单微调 */
+  :root{
+    --accent:#ff8a3d; --accent2:#ffc46b; --danger:#ff4040; --ok:#7dffb0;
+    --panel:rgba(12,14,18,.78); --line:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#07080b;color:#e8e6e1;
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC","Segoe UI",system-ui,sans-serif;
+    user-select:none;-webkit-user-select:none;}
+  canvas{display:block;position:fixed;inset:0;width:100%;height:100%;background:#07080b;}
+  #app{position:fixed;inset:0;overflow:hidden;}
+  .hidden{display:none !important;}
+
+
+  /* ---------- 菜单通用 ---------- */
+  .menu{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 45%,rgba(20,16,12,.35) 0%,rgba(5,6,9,.86) 75%);backdrop-filter:blur(2px);}
+  .menu-box{width:min(920px,94vw);max-height:92vh;overflow:auto;padding:30px 34px;border-radius:14px;
+    background:linear-gradient(160deg,rgba(20,22,27,.9),rgba(10,11,14,.92));border:1px solid var(--line);
+    box-shadow:0 30px 80px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06);}
+  .menu-title{font-size:34px;font-weight:800;letter-spacing:8px;color:#ffe0b8;text-shadow:0 0 26px rgba(255,138,61,.35);}
+  .menu-title small{display:block;margin-top:6px;font-size:12px;font-weight:400;letter-spacing:5px;color:#8e8880;}
+  .menu-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;margin-top:22px;}
+  @media (max-width:760px){.menu-grid{grid-template-columns:1fr;}}
+  .card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:16px 18px;}
+  .card h3{margin:0 0 10px;font-size:14px;letter-spacing:3px;color:#ffc98a;font-weight:700;}
+  .keys{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13px;color:#cfcac2;}
+  .keys b{display:inline-block;min-width:64px;padding:2px 8px;border-radius:5px;background:rgba(255,255,255,.09);
+    border:1px solid rgba(255,255,255,.14);font-weight:600;color:#fff;text-align:center;font-size:12px;}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font-size:13px;color:#cfcac2;}
+  .qbtns{display:flex;gap:8px;}
+  .qbtn{padding:7px 16px;border-radius:7px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);
+    color:#d8d4cc;cursor:pointer;font-size:13px;transition:.15s;font-family:inherit;}
+  .qbtn:hover{background:rgba(255,255,255,.12);}
+  .qbtn.active{background:linear-gradient(180deg,#ff9a4d,#e06a1e);color:#1a0e05;border-color:#ffb877;font-weight:700;box-shadow:0 0 16px rgba(255,138,61,.45);}
+  input[type=range]{-webkit-appearance:none;width:170px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);outline:none;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+    background:#ffb066;border:2px solid #fff2df;cursor:pointer;box-shadow:0 0 10px rgba(255,138,61,.7);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 28px;border-radius:9px;border:none;
+    cursor:pointer;font-size:15px;font-weight:700;letter-spacing:3px;font-family:inherit;transition:.15s;}
+  .btn-primary{background:linear-gradient(180deg,#ff9b4f,#e2661b);color:#1c0e04;box-shadow:0 8px 26px rgba(255,120,40,.35);}
+  .btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px);}
+  .btn-ghost{background:rgba(255,255,255,.07);color:#e5e1da;border:1px solid rgba(255,255,255,.16);}
+  .btn-ghost:hover{background:rgba(255,255,255,.13);}
+  .menu-actions{display:flex;gap:14px;margin-top:22px;flex-wrap:wrap;}
+  .menu-foot{margin-top:14px;font-size:11px;color:#6f6a63;letter-spacing:1px;}
+
+
+  #pauseMenu .menu-title{font-size:28px;}

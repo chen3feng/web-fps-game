@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灰烬镇 · ASHEN TOWN — 第一人称射击</title>
+<script>
+  // 加载诊断：模块脚本无法执行时（file:// 直接打开 / CDN 不可达）在加载界面给出明确提示
+  (function () {
+    var shown = false;
+    function hint(msg) {
+      if (shown || window.__ashen) return;
+      shown = true;
+      var t = document.getElementById('loadingText');
+      if (t) {
+        t.textContent = msg;
+        t.style.color = '#ff8a6a';
+        t.style.maxWidth = '80vw';
+        t.style.textAlign = 'center';
+        t.style.lineHeight = '1.8';
+      }
+    }
+    function onReady(fn) {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+      else fn();
+    }
+    if (location.protocol === 'file:') {
+      onReady(function () {
+        hint('不能直接双击打开 file:// 页面。请在项目根目录运行：python -m http.server 8080 --directory src，然后访问 http://localhost:8080/');
+      });
+    }
+    window.addEventListener('error', function (e) {
+      var el = e.target;
+      if (el && el.tagName === 'SCRIPT') {
+        hint('模块加载失败：请确认通过 HTTP 服务器访问，且浏览器能联网加载 cdn.jsdelivr.net 上的 Three.js（按 F12 查看控制台错误）。');
+      }
+    }, true);
+    setTimeout(function () {
+      if (!window.__ashen) {
+        hint('加载超时：请确认通过 HTTP 服务器访问（不能直接双击 file://），且浏览器能联网加载 cdn.jsdelivr.net 上的 Three.js（按 F12 查看控制台错误）。');
+      }
+    }, 10000);
+  })();
+</script>
+<link rel="stylesheet" href="./styles/base.css">
+<link rel="stylesheet" href="./styles/overlays.css">
+<link rel="stylesheet" href="./styles/hud.css">
+</head>
+<body>
+<div id="app"></div>
+
+<!-- 加载界面 -->
+<div id="loading">
+  <div class="ld-title">灰烬镇</div>
+  <div class="ld-sub">A S H E N &nbsp; T O W N</div>
+  <div class="ld-bar-wrap"><div class="ld-bar" id="loadingBar"></div></div>
+  <div class="ld-text" id="loadingText">正在初始化渲染器…</div>
+  <div class="ld-tip">建议使用 Chrome / Edge 浏览器 · 支持 WebGL2</div>
+</div>
+
+<!-- 主菜单 -->
+<div id="mainMenu" class="menu hidden">
+  <div class="menu-box">
+    <div class="menu-title">灰烬镇<small>ASHEN TOWN · 废弃工业小镇生存射击</small></div>
+    <div class="menu-grid">
+      <div class="card">
+        <h3>操作说明</h3>
+        <div class="keys">
+          <b>W A S D</b><span>移动</span>
+          <b>鼠标</b><span>视角 / 左键射击 · 右键瞄准</span>
+          <b>Shift</b><span>奔跑</span>
+          <b>空格</b><span>跳跃</span>
+          <b>R</b><span>换弹</span>
+          <b>1 - 4 / 滚轮</b><span>切换武器</span>
+          <b>G</b><span>投掷手雷</span>
+          <b>F</b><span>全屏 / 退出全屏</span>
+          <b>Esc</b><span>暂停游戏</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>游戏设置</h3>
+        <div class="row"><span>画质档位</span>
+          <div class="qbtns" data-role="quality">
+            <button class="qbtn" data-q="high">高</button>
+            <button class="qbtn" data-q="medium">中</button>
+            <button class="qbtn" data-q="low">低</button>
+          </div>
+        </div>
+        <div class="row"><span>鼠标灵敏度</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input type="range" data-role="sens" min="0.2" max="3" step="0.05" value="1">
+            <span data-role="sensVal" style="width:36px;text-align:right;color:#ffc98a;">1.00</span>
+          </div>
+        </div>
+        <div style="margin-top:14px;font-size:12px;color:#8c877f;line-height:1.7;">
+          画质档位可随时切换：<br>
+          <span style="color:#d8d3ca;">高</span>：全分辨率 · GTAO · 4x MSAA · 2048 阴影<br>
+          <span style="color:#d8d3ca;">中</span>：0.85 倍率 · GTAO · 2x MSAA · 1024 阴影<br>
+          <span style="color:#d8d3ca;">低</span>：0.65 倍率 · 关闭 AO · 关闭 MSAA · 512 阴影
+        </div>
+      </div>
+    </div>
+    <div class="menu-actions">
+      <button class="btn btn-primary" id="btnStart">开始游戏</button>
+      <button class="btn btn-ghost" id="btnFsMenu">进入全屏</button>
+    </div>
+    <div class="menu-foot">提示：红色油桶可被引爆并引发连环爆炸；连续击杀可触发补给与炮火覆盖。</div>
+  </div>
+</div>
+
+<!-- 暂停菜单 -->
+<div id="pauseMenu" class="menu hidden">
+  <div class="menu-box" style="width:min(620px,92vw);">
+    <div class="menu-title">已暂停<small>PAUSED</small></div>
+    <div class="card" style="margin-top:18px;">
+      <h3>游戏设置</h3>
+      <div class="row"><span>画质档位</span>
+        <div class="qbtns" data-role="quality">
+          <button class="qbtn" data-q="high">高</button>
+          <button class="qbtn" data-q="medium">中</button>
+          <button class="qbtn" data-q="low">低</button>
+        </div>
+      </div>
+      <div class="row"><span>鼠标灵敏度</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="range" data-role="sens" min="0.2" max="3" step="0.05" value="1">
+          <span data-role="sensVal" style="width:36px;text-align:right;color:#ffc98a;">1.00</span>
+        </div>
+      </div>
+    </div>
+    <div class="menu-actions">
+      <button class="btn btn-primary" id="btnResume">继续游戏</button>
+      <button class="btn btn-ghost" id="btnRestart">重新开始</button>
+      <button class="btn btn-ghost" id="btnFsPause">进入全屏</button>
+    </div>
+    <div class="menu-foot">按 Esc 也可继续游戏；若鼠标未被锁定，请点击“继续游戏”。</div>
+  </div>
+</div>
+
+<!-- 死亡界面 -->
+<div id="deathOverlay" class="hidden">
+  <div class="death-box">
+    <h2>你已阵亡</h2>
+    <div class="sub">Y O U &nbsp; D I E D</div>
+    <div id="deathStats">
+      <div>击杀数<b id="dsKills">0</b></div>
+      <div>得分<b id="dsScore">0</b></div>
+      <div>抵达波次<b id="dsWave">1</b></div>
+    </div>
+    <button class="btn btn-primary" id="btnRespawn">立即重生</button>
+    <div id="respawnTimer">5.0 秒后自动重生</div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="topLeft" class="shadow">
+    <div class="obj">目标：肃清全部敌人</div>
+    <div class="sub" id="objSub">存活敌人：0</div>
+    <div class="sub" id="streakInfo"></div>
+  </div>
+  <div id="topRight" class="shadow">
+    <div class="stat"><span>得分</span><b id="scoreNum">0</b></div>
+    <div class="stat"><span>击杀</span><b id="killsNum">0</b></div>
+    <div class="stat"><span>波次</span><b id="waveNum">1</b></div>
+    <div id="fps">60 FPS</div>
+  </div>
+  <div id="killFeed"></div>
+  <div id="crosshair"><div class="ch t"></div><div class="ch b"></div><div class="ch l"></div><div class="ch r"></div><div class="dot"></div></div>
+  <div id="hitmarker"><div class="hm"></div><div class="hm"></div><div class="hm"></div><div class="hm"></div></div>
+  <div id="damageDirs"></div>
+  <div id="waveBanner"><div class="wb-main" id="wbMain">第 1 波</div><div class="wb-sub" id="wbSub">敌人正在接近…</div></div>
+  <div id="streakBanner"><div class="sb-main" id="sbMain"></div><div class="sb-sub" id="sbSub"></div></div>
+  <div id="scorePopups"></div>
+  <div id="reloadHint">按 R 换弹</div>
+  <div id="grenadeWarn">⚠ 手雷！</div>
+  <div id="invulnTag">重新部署 · 短暂无敌</div>
+  <div id="scopeOverlay">
+    <div class="scope-hole"></div>
+    <div class="sc-h h1"></div><div class="sc-h v1"></div>
+    <div class="sc-dot"></div>
+  </div>
+  <div id="healthBox" class="shadow">
+    <div class="hp-label"><span>生命值</span><b id="healthNum">100</b></div>
+    <div id="healthBar"><div id="healthDelay"></div><div id="healthFill"></div></div>
+    <div class="hp-tags">
+      <div class="hp-tag" id="grenadeTag">手雷 × 3</div>
+      <div class="hp-tag" id="weaponTag">突击步枪</div>
+    </div>
+  </div>
+  <div id="ammoBox" class="shadow">
+    <div id="weaponName">突击步枪</div>
+    <div id="ammoLine"><span id="ammoMag">30</span><span id="ammoReserve">/ 180</span></div>
+    <div id="ammoType">全自动 · 5.56</div>
+  </div>
+  <div id="weaponSlots">
+    <div class="wslot" data-slot="0"><span>突击步枪</span><span class="k">1</span></div>
+    <div class="wslot" data-slot="1"><span>冲锋枪</span><span class="k">2</span></div>
+    <div class="wslot" data-slot="2"><span>泵动霰弹枪</span><span class="k">3</span></div>
+    <div class="wslot" data-slot="3"><span>精确射手步枪</span><span class="k">4</span></div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+/* 全屏遮罩层：加载界面、死亡结算界面 */
+  /* ---------- 加载界面 ---------- */
+  #loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 60%,#1a1410 0%,#090a0d 65%,#050608 100%);transition:opacity .6s;}
+  #loading .ld-title{font-size:42px;letter-spacing:14px;font-weight:800;color:#ffd9a8;text-shadow:0 0 30px rgba(255,138,61,.45);}
+  #loading .ld-sub{margin-top:8px;font-size:13px;letter-spacing:6px;color:#8f8a82;}
+  #loading .ld-bar-wrap{margin-top:38px;width:min(460px,70vw);height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;}
+  #loading .ld-bar{height:100%;width:0%;background:linear-gradient(90deg,#ff6a1f,#ffc46b);border-radius:3px;transition:width .25s;box-shadow:0 0 14px rgba(255,138,61,.8);}
+  #loading .ld-text{margin-top:14px;font-size:13px;color:#a8a299;letter-spacing:2px;}
+  #loading .ld-tip{position:absolute;bottom:36px;font-size:12px;color:#5f5b55;letter-spacing:1px;}
+
+
+  /* 死亡界面 */
+  #deathOverlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at center,rgba(40,0,0,.35),rgba(0,0,0,.82));}
+  #deathOverlay .death-box{text-align:center;padding:30px 44px;border-radius:14px;background:rgba(12,10,10,.82);
+    border:1px solid rgba(255,80,60,.35);box-shadow:0 20px 70px rgba(0,0,0,.7);}
+  #deathOverlay h2{margin:0 0 6px;font-size:36px;letter-spacing:10px;color:#ff6a5a;text-shadow:0 0 26px rgba(255,60,40,.5);}
+  #deathOverlay .sub{font-size:12px;letter-spacing:4px;color:#a08d88;margin-bottom:18px;}
+  #deathStats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 28px;margin:16px 0 22px;font-size:13px;color:#bdb5ad;}
+  #deathStats b{display:block;font-size:24px;color:#fff;margin-top:3px;}
+  #respawnTimer{margin-top:12px;font-size:12px;color:#8f8a81;letter-spacing:2px;}
