@@ -1,5 +1,6 @@
 // 触屏操作层：触屏模式检测与切换、虚拟摇杆移动、拖动屏幕转动视角、触屏动作按钮
 import { $, clamp } from '../core/utils.js';
+import { t } from '../core/i18n.js';
 import { gameState } from '../core/appState.js';
 import { renderer, updaters } from '../core/state.js';
 import { keys, mouse, lookDelta, touchMove, touchMode, setTouchMode, setTouchDevice } from '../core/inputState.js';
@@ -61,7 +62,9 @@ function applyTouchMode() {
     b.classList.toggle('active', b.dataset.touch === touchPref);
   });
   document.querySelectorAll('[data-role="sens-label"]').forEach((s) => {
-    s.textContent = on ? '视角灵敏度' : '鼠标灵敏度';
+    const key = on ? 'settings.sensTouch' : 'settings.sensMouse';
+    s.dataset.i18n = key;
+    s.textContent = t(key);
   });
   // iOS Safari 等不支持全屏 API 的环境隐藏“进入全屏”按钮
   const root = document.documentElement;

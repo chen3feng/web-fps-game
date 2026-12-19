@@ -1,5 +1,6 @@
 // 计分与连杀奖励：击杀/爆头/爆炸/多杀计分、弹药补给、炮火覆盖支援
 import { rand, randInt } from '../core/utils.js';
+import { t } from '../core/i18n.js';
 import { gameTime, delayedCalls } from '../core/state.js';
 import { game } from './gameData.js';
 import { player } from './player.js';
@@ -26,25 +27,25 @@ function addScoreForKill(enemy, info = {}) {
   enemy.scoreGiven = true;
   const cfg = enemy.cfg;
   let pts = cfg.score;
-  let label = '击杀 ' + cfg.name;
-  if (info.head) { pts += Math.round(cfg.score * 0.5); label = '爆头击杀 ' + cfg.name; }
+  let label = t('score.kill', { name: cfg.name });
+  if (info.head) { pts += Math.round(cfg.score * 0.5); label = t('score.headshotKill', { name: cfg.name }); }
   if (info.explosive) {
     pts += Math.round(cfg.score * 0.3);
-    label = (info.head ? '爆头' : '') + '爆炸击杀 ' + cfg.name;
+    label = t('score.explosiveKill', { head: info.head ? t('score.headshotPrefix') : '', name: cfg.name });
   }
   // 多杀判定（2.6 秒内连续击杀）
   if (gameTime - game.lastKillTime < 2.6) game.multiKill++; else game.multiKill = 1;
   game.lastKillTime = gameTime;
   let multiLabel = '';
-  if (game.multiKill === 2) { pts += 150; multiLabel = '双杀'; }
-  else if (game.multiKill === 3) { pts += 300; multiLabel = '三杀'; }
-  else if (game.multiKill >= 4) { pts += 500; multiLabel = game.multiKill === 4 ? '四杀' : '狂暴连杀'; }
+  if (game.multiKill === 2) { pts += 150; multiLabel = t('score.multi2'); }
+  else if (game.multiKill === 3) { pts += 300; multiLabel = t('score.multi3'); }
+  else if (game.multiKill >= 4) { pts += 500; multiLabel = game.multiKill === 4 ? t('score.multi4') : t('score.multiRampage'); }
   game.score += pts;
   game.kills++;
   game.waveKilled++;
   addScorePopup(pts, label, !!info.head);
   addKillFeed(label + (multiLabel ? ' · ' + multiLabel : ''), info.head, info.explosive);
-  if (multiLabel) showStreakBanner(multiLabel, '+' + pts + ' 分');
+  if (multiLabel) showStreakBanner(multiLabel, t('score.points', { pts }));
   // 玩家连杀里程碑（每条命一次）
   player.killStreak++;
   const ks = player.killStreak;
@@ -52,27 +53,27 @@ function addScoreForKill(enemy, info = {}) {
     player.streak3 = true;
     refillReserveAmmo();
     game.score += 100;
-    showStreakBanner('三连杀', '备弹已补满 · +100');
+    showStreakBanner(t('score.streak3.title'), t('score.streak3.sub'));
     audio.sfxStreak();
   } else if (ks === 5 && !player.streak5) {
     player.streak5 = true;
     player.health = player.maxHealth;
     player.grenades = Math.min(player.maxGrenades, player.grenades + 2);
     game.score += 200;
-    showStreakBanner('五连杀', '生命回满 · 手雷 +2 · +200');
+    showStreakBanner(t('score.streak5.title'), t('score.streak5.sub'));
     audio.sfxStreak();
     updateWeaponHUD();
   } else if (ks === 7 && !player.streak7) {
     player.streak7 = true;
     game.score += 300;
     callArtillery();
-    showStreakBanner('七连杀', '炮击支援已呼叫 · +300');
+    showStreakBanner(t('score.streak7.title'), t('score.streak7.sub'));
     audio.sfxStreak();
   } else if (ks === 10 && !player.streak10) {
     player.streak10 = true;
     refillAllAmmo();
     game.score += 500;
-    showStreakBanner('十连杀', '全部武器弹药补满 · +500');
+    showStreakBanner(t('score.streak10.title'), t('score.streak10.sub'));
     audio.sfxStreak();
   }
 }

@@ -1,5 +1,6 @@
 // 输入控制：指针锁定、鼠标视角、键盘/滚轮/点击事件、菜单与设置按钮绑定
 import { $, clamp } from '../core/utils.js';
+import { t } from '../core/i18n.js';
 import { renderer } from '../core/state.js';
 import { gameState, setGameState } from '../core/appState.js';
 import { keys, mouse, lookDelta, pointerLocked, setPointerLocked, touchMode } from '../core/inputState.js';
@@ -90,10 +91,10 @@ function initInput() {
     mouse.left = false; mouse.right = false;
   });
   document.addEventListener('fullscreenchange', () => {
-    const label = document.fullscreenElement ? '退出全屏' : '进入全屏';
+    const key = document.fullscreenElement ? 'btn.exitFullscreen' : 'btn.fullscreen';
     const a = $('btnFsMenu'), b = $('btnFsPause');
-    if (a) a.textContent = label;
-    if (b) b.textContent = label;
+    if (a) { a.dataset.i18n = key; a.textContent = t(key); }
+    if (b) { b.dataset.i18n = key; b.textContent = t(key); }
   });
   // 菜单按钮
   const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
