@@ -1,5 +1,7 @@
 # 灰烬镇 · ASHEN TOWN
 
+[![在线试玩](https://img.shields.io/badge/在线试玩-点击进入-orange)](https://blog.chen3feng.top/web-fps-game/)
+
 > 一个基于 Three.js（WebGL2）的第一人称生存射击游戏，**纯学习项目**。  
 > 所有模型、贴图、音效均在运行时由代码程序化生成，不使用任何外部资源文件。
 
@@ -12,6 +14,14 @@
 - **渲染**：前向渲染 + `EffectComposer` 后期链（GTAO → 武器层 → Bloom → ACES 色调映射 → 自定义调色）
 - **世界**：150m × 150m 废弃工业小镇，几何、PBR 纹理、天空、音效全部程序化生成
 - **玩法**：波次生存射击，4 把武器、3 种敌人、可引爆油桶、手雷、连杀奖励与炮火支援
+
+## 在线试玩
+
+- 单文件版本：<https://blog.chen3feng.top/web-fps-game/>
+- 模块化版本：<https://blog.chen3feng.top/web-fps-game/src/>
+
+> 由 GitHub Pages 托管；`https://chen3feng.github.io/web-fps-game/` 会跳转到上面的自定义域名地址。
+> 推荐使用桌面版 Chrome / Edge，需要联网加载 CDN 上的 Three.js。
 
 ## 游戏截图
 
