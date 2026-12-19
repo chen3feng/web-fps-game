@@ -2,7 +2,7 @@
 import { $, clamp } from '../core/utils.js';
 import { renderer } from '../core/state.js';
 import { gameState, setGameState } from '../core/appState.js';
-import { keys, mouse, lookDelta, pointerLocked, setPointerLocked } from '../core/inputState.js';
+import { keys, mouse, lookDelta, pointerLocked, setPointerLocked, touchMode } from '../core/inputState.js';
 import { player, dead, respawnPlayer } from '../gameplay/player.js';
 import { weapons, curWeapon, switching, switchWeapon, startReload, startGrenadeThrow } from '../weapons/weaponSystem.js';
 import { toggleFullscreen, requestLock, startGame, pauseGame, resumeGame, restartGame } from './menus.js';
@@ -20,13 +20,14 @@ function initInput() {
     setPointerLocked(document.pointerLockElement === canvas);
     if (!pointerLocked) {
       mouse.left = false; mouse.right = false;
-      for (const k in keys) keys[k] = false;
-      if (was && gameState === 'playing') pauseGame();
+      if (!touchMode) for (const k in keys) keys[k] = false;
+      // 触屏模式不依赖指针锁定，解锁事件不会触发暂停
+      if (was && gameState === 'playing' && !touchMode) pauseGame();
     }
   });
   document.addEventListener('pointerlockerror', () => { setPointerLocked(false); });
   document.addEventListener('mousemove', (e) => {
-    if (gameState !== 'playing' || !pointerLocked || dead) return;
+    if (touchMode || gameState !== 'playing' || !pointerLocked || dead) return;
     const sens = 0.0022 * sensitivity;
     player.yaw -= e.movementX * sens;
     player.pitch = clamp(player.pitch - e.movementY * sens, -1.45, 1.45);
@@ -34,6 +35,7 @@ function initInput() {
     lookDelta.y += e.movementY;
   });
   canvas.addEventListener('mousedown', (e) => {
+    if (touchMode) return; // 触屏模式由 touch.js 处理指针事件
     if (gameState !== 'playing') return;
     if (!pointerLocked) { requestLock(); return; }
     if (dead) { respawnPlayer(); return; }
@@ -101,7 +103,7 @@ function initInput() {
   on('btnFsMenu', () => toggleFullscreen());
   on('btnFsPause', () => toggleFullscreen());
   on('btnRespawn', () => { if (gameState === 'playing' || gameState === 'paused') { if (gameState === 'paused') { setGameState('playing'); if (_hudEls.pauseMenu) _hudEls.pauseMenu.classList.add('hidden'); } respawnPlayer(); requestLock(); } });
-  document.querySelectorAll('.qbtns .qbtn').forEach((b) => {
+  document.querySelectorAll('.qbtns[data-role="quality"] .qbtn').forEach((b) => {
     b.addEventListener('click', () => setQuality(b.dataset.q));
   });
   document.querySelectorAll('input[data-role="sens"]').forEach((inp) => {

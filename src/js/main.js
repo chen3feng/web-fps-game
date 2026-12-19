@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { $, clamp, tick } from './core/utils.js';
 import { renderer, scene, camera, weaponScene, weaponCamera, gameTime, advanceGameTime, updaters } from './core/state.js';
 import { gameState, quality, setGameState } from './core/appState.js';
-import { mouse, keys } from './core/inputState.js';
+import { mouse, keys, touchMode } from './core/inputState.js';
 import { buildTextures } from './textures/pbr.js';
 import { buildCanvasTextures } from './textures/canvas.js';
 import { initMaterials } from './materials.js';
@@ -14,7 +14,7 @@ import { initParticleSystems, updateEffects } from './fx/effects.js';
 import { initRenderer } from './render/renderer.js';
 import { initSky } from './render/sky.js';
 import { initFireLights } from './render/lights.js';
-import { composer, initPost, renderFrame, setQuality } from './render/post.js';
+import { composer, initPost, renderFrame, setQuality, onWindowResize } from './render/post.js';
 import { initWeapons, weapons, curWeapon, updateWeapons, fireWeapon, switchWeapon, startReload, startGrenadeThrow } from './weapons/weaponSystem.js';
 import { buildNavGrid, findPath, findCoverPoint } from './ai/nav.js';
 import { initEnemyMaterials } from './ai/enemyModel.js';
@@ -30,6 +30,7 @@ import { cacheHudEls, updateHUD, showHitmarker, _fpsValue } from './ui/hud.js';
 import { startGame, pauseGame, resumeGame, restartGame } from './ui/menus.js';
 import { initInput } from './ui/input.js';
 import { syncSettingsUI } from './ui/settings.js';
+import { initTouchControls } from './ui/touch.js';
 
 function initHUD() {
   cacheHudEls();
@@ -151,6 +152,10 @@ async function init() {
     await tick();
     setLoading(94, '正在准备界面与音频…');
     initHUD();
+    initTouchControls();
+    // 触屏设备默认使用“低”画质以保证帧率，可在菜单中随时切换
+    if (touchMode) setQuality('low');
+    window.addEventListener('resize', onWindowResize);
     initParticleSystemsWarmup();
     setupMenuCamera();
     renderFrame(0.016);
@@ -205,6 +210,7 @@ window.__ashen = {
   get composer() { return composer; },
   get quality() { return quality; },
   get fps() { return _fpsValue; },
+  get touchMode() { return touchMode; },
   mouse, keys,
   tick: (dt = 1 / 60) => { if (gameState === 'playing') updateGameplay(dt); },
   renderOnce: () => { if (gameState === 'menu') { updateMenuCamera(0.016); updateEffects(0.016); } renderFrame(0.016); },

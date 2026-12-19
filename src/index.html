@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>灰烬镇 · ASHEN TOWN — 第一人称射击</title>
 <script>
   // 加载诊断：模块脚本无法执行时（file:// 直接打开 / CDN 不可达）在加载界面给出明确提示
@@ -45,6 +47,7 @@
 <link rel="stylesheet" href="./styles/base.css">
 <link rel="stylesheet" href="./styles/overlays.css">
 <link rel="stylesheet" href="./styles/hud.css">
+<link rel="stylesheet" href="./styles/touch.css">
 </head>
 <body>
 <div id="app"></div>
@@ -65,7 +68,7 @@
     <div class="menu-grid">
       <div class="card">
         <h3>操作说明</h3>
-        <div class="keys">
+        <div class="keys desktop-keys">
           <b>W A S D</b><span>移动</span>
           <b>鼠标</b><span>视角 / 左键射击 · 右键瞄准</span>
           <b>Shift</b><span>奔跑</span>
@@ -75,6 +78,15 @@
           <b>G</b><span>投掷手雷</span>
           <b>F</b><span>全屏 / 退出全屏</span>
           <b>Esc</b><span>暂停游戏</span>
+        </div>
+        <div class="keys touch-keys">
+          <b>左摇杆</b><span>移动（推到底自动奔跑）</span>
+          <b>右屏拖动</b><span>转动视角</span>
+          <b>开火</b><span>按住连续射击（半自动武器点按）</span>
+          <b>瞄准</b><span>点按切换开镜</span>
+          <b>跳跃 / 换弹</b><span>屏幕右侧圆形按钮</span>
+          <b>手雷 / 切枪</b><span>屏幕右侧圆形按钮</span>
+          <b>暂停</b><span>屏幕顶部中间按钮</span>
         </div>
       </div>
       <div class="card">
@@ -86,13 +98,20 @@
             <button class="qbtn" data-q="low">低</button>
           </div>
         </div>
-        <div class="row"><span>鼠标灵敏度</span>
+        <div class="row"><span data-role="sens-label">鼠标灵敏度</span>
           <div style="display:flex;align-items:center;gap:10px;">
             <input type="range" data-role="sens" min="0.2" max="3" step="0.05" value="1">
             <span data-role="sensVal" style="width:36px;text-align:right;color:#ffc98a;">1.00</span>
           </div>
         </div>
-        <div style="margin-top:14px;font-size:12px;color:#8c877f;line-height:1.7;">
+        <div class="row"><span>触屏操作</span>
+          <div class="qbtns" data-role="touch">
+            <button class="qbtn" data-touch="auto">自动</button>
+            <button class="qbtn" data-touch="on">开启</button>
+            <button class="qbtn" data-touch="off">关闭</button>
+          </div>
+        </div>
+        <div class="qdesc" style="margin-top:14px;font-size:12px;color:#8c877f;line-height:1.7;">
           画质档位可随时切换：<br>
           <span style="color:#d8d3ca;">高</span>：全分辨率 · GTAO · 4x MSAA · 2048 阴影<br>
           <span style="color:#d8d3ca;">中</span>：0.85 倍率 · GTAO · 2x MSAA · 1024 阴影<br>
@@ -105,6 +124,7 @@
       <button class="btn btn-ghost" id="btnFsMenu">进入全屏</button>
     </div>
     <div class="menu-foot">提示：红色油桶可被引爆并引发连环爆炸；连续击杀可触发补给与炮火覆盖。</div>
+    <div class="menu-foot touch-tip">触屏提示：横屏游玩体验更佳；左摇杆移动，拖动右屏转动视角，右侧按钮开火 / 瞄准 / 跳跃 / 换弹 / 手雷 / 切枪。</div>
   </div>
 </div>
 
@@ -121,7 +141,7 @@
           <button class="qbtn" data-q="low">低</button>
         </div>
       </div>
-      <div class="row"><span>鼠标灵敏度</span>
+      <div class="row"><span data-role="sens-label">鼠标灵敏度</span>
         <div style="display:flex;align-items:center;gap:10px;">
           <input type="range" data-role="sens" min="0.2" max="3" step="0.05" value="1">
           <span data-role="sensVal" style="width:36px;text-align:right;color:#ffc98a;">1.00</span>
@@ -199,6 +219,29 @@
     <div class="wslot" data-slot="2"><span>泵动霰弹枪</span><span class="k">3</span></div>
     <div class="wslot" data-slot="3"><span>精确射手步枪</span><span class="k">4</span></div>
   </div>
+</div>
+
+<!-- 触屏控件：触摸模式且游戏中显示 -->
+<div id="touchUI" class="hidden">
+  <div id="touchStick" class="t-stick" aria-hidden="true">
+    <div id="touchStickBase" class="t-stick-base">
+      <div id="touchStickKnob" class="t-stick-knob"></div>
+    </div>
+  </div>
+  <button class="tbtn" id="tbtnPause" type="button">暂停</button>
+  <button class="tbtn" id="tbtnFire" type="button">开火</button>
+  <button class="tbtn" id="tbtnAds" type="button">瞄准</button>
+  <button class="tbtn" id="tbtnJump" type="button">跳跃</button>
+  <button class="tbtn" id="tbtnReload" type="button">换弹</button>
+  <button class="tbtn" id="tbtnGrenade" type="button">手雷</button>
+  <button class="tbtn" id="tbtnSwitch" type="button">切枪</button>
+</div>
+
+<!-- 竖屏提示：触摸模式且游戏中竖屏时显示 -->
+<div id="rotateHint" class="hidden">
+  <div class="rh-icon">⟳</div>
+  <div class="rh-title">请横屏游玩</div>
+  <div class="rh-sub">旋转设备以获得更好的视野与操作体验</div>
 </div>
 
 <script type="importmap">

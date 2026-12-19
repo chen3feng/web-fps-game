@@ -1,6 +1,6 @@
 # 灰烬镇 · ASHEN TOWN
 
-[![在线试玩](https://img.shields.io/badge/在线试玩-点击进入-orange)](https://blog.chen3feng.top/web-fps-game/)
+[![在线试玩](https://img.shields.io/badge/在线试玩-点击进入-orange)](https://blog.chen3feng.top/web-fps-game/src/)
 
 > 一个基于 Three.js（WebGL2）的第一人称生存射击游戏，**纯学习项目**。  
 > 所有模型、贴图、音效均在运行时由代码程序化生成，不使用任何外部资源文件。
@@ -17,11 +17,12 @@
 
 ## 在线试玩
 
-- 单文件版本：<https://blog.chen3feng.top/web-fps-game/>
-- 模块化版本：<https://blog.chen3feng.top/web-fps-game/src/>
+- **模块化版本（推荐，支持手机触屏）**：<https://blog.chen3feng.top/web-fps-game/src/>
+- 单文件版本（仅键鼠，桌面端）：<https://blog.chen3feng.top/web-fps-game/>
 
 > 由 GitHub Pages 托管；`https://chen3feng.github.io/web-fps-game/` 会跳转到上面的自定义域名地址。
-> 推荐使用桌面版 Chrome / Edge，需要联网加载 CDN 上的 Three.js。
+> 推荐使用 Chrome / Edge，需要联网加载 CDN 上的 Three.js。手机 / 平板请横屏打开模块化版本，
+> 会自动显示虚拟摇杆与触屏按钮，默认使用“低”画质（可在菜单中调整），详见下方“触屏操作”。
 
 ## 游戏截图
 
@@ -29,13 +30,15 @@
 | --- | --- |
 | ![主菜单](screenshots/main-menu.png) | ![战斗画面](screenshots/gameplay.png) |
 
-![爆炸特效](screenshots/explosion.png)
+| 手机触屏操作（横屏） | 爆炸特效 |
+| --- | --- |
+| ![手机触屏操作](screenshots/mobile.png) | ![爆炸特效](screenshots/explosion.png) |
 
 ## 仓库结构
 
 ```
 .
-├── index.html          # 单文件版本（全部代码内联，可直接双击打开游玩）
+├── index.html          # 单文件版本（全部代码内联，可直接双击打开游玩，仅键鼠）
 ├── requirements.md     # 最初的需求说明
 ├── screenshots/        # README 中的游戏截图
 ├── src/                # 模块化 ES Module 版本（推荐阅读）
@@ -48,7 +51,7 @@
 ```
 
 根目录的 `index.html` 是原始单文件版本；`src/` 是拆分后的模块化版本，两者玩法一致，
-**推荐从 `src/` 入手阅读代码**。
+**推荐从 `src/` 入手阅读代码**。触屏操作只在 `src/` 模块化版本中提供。
 
 ## 运行
 
@@ -87,6 +90,23 @@ npx serve src
 | `G` | 投掷手雷 |
 | `F` | 全屏 |
 | `Esc` | 暂停 |
+
+### 触屏操作（手机 / 平板）
+
+触摸设备会自动启用触屏模式（也可在菜单“游戏设置 → 触屏操作”中切换，或用 `?touch=1` / `?touch=0` 强制开关），
+建议横屏游玩；竖屏时会显示旋转提示。
+
+| 触屏操作 | 功能 |
+| --- | --- |
+| 左下虚拟摇杆 | 移动（推得越远越快，推到底自动奔跑） |
+| 在屏幕上滑动 | 转动视角（右侧空白区域均可） |
+| 开火 | 按住连续射击；半自动 / 泵动武器点按单发 |
+| 瞄准 | 点按切换开镜 / 瞄准 |
+| 跳跃 | 跳跃 |
+| 换弹 | 换弹（霰弹枪逐发装填） |
+| 手雷 | 投掷手雷 |
+| 切枪 | 切换到下一把武器 |
+| 暂停（屏幕顶部中间） | 暂停 / 继续 |
 
 ## 文档
 

@@ -1,7 +1,7 @@
 // HUD 更新：血条/弹药/准星/命中标记/击杀播报/飘分/波次横幅/受伤方向/死亡界面
 import { $, PI, clamp, clamp01, lerp, rand } from '../core/utils.js';
 import { gameState } from '../core/appState.js';
-import { keys, mouse } from '../core/inputState.js';
+import { keys, mouse, touchMode } from '../core/inputState.js';
 import { player, dead } from '../gameplay/player.js';
 import { weapons, curWeapon, adsT, bloom, reloading, switching, throwT } from '../weapons/weaponSystem.js';
 import { game } from '../gameplay/gameData.js';
@@ -222,9 +222,10 @@ function updateHUD(dt) {
   if (_hudEls.reloadHint) {
     let hint = '';
     if (!dead) {
+      const reloadTip = touchMode ? '点击「换弹」按钮' : '按 R 换弹';
       if (reloading) hint = def.shellReload ? '装填霰弹中…（开火可打断）' : '换弹中…';
-      else if (w.mag === 0) hint = w.reserve > 0 ? '按 R 换弹' : '弹药耗尽 · 切换武器';
-      else if (w.mag <= Math.floor(def.magSize * 0.25) && w.reserve > 0 && !switching) hint = '按 R 换弹';
+      else if (w.mag === 0) hint = w.reserve > 0 ? reloadTip : '弹药耗尽 · 切换武器';
+      else if (w.mag <= Math.floor(def.magSize * 0.25) && w.reserve > 0 && !switching) hint = reloadTip;
     }
     _hudEls.reloadHint.style.opacity = hint ? '1' : '0';
     if (hint) _hudEls.reloadHint.textContent = hint;

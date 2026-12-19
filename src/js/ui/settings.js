@@ -7,7 +7,7 @@ let sensitivity = 1.0;
 function setSensitivity(v) { sensitivity = v; }
 
 function syncSettingsUI() {
-  document.querySelectorAll('.qbtns .qbtn').forEach((b) => {
+  document.querySelectorAll('.qbtns[data-role="quality"] .qbtn').forEach((b) => {
     b.classList.toggle('active', b.dataset.q === quality);
   });
   document.querySelectorAll('input[data-role="sens"]').forEach((inp) => {

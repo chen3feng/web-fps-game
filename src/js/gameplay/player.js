@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { clamp, clamp01, lerp, damp, rand } from '../core/utils.js';
 import { EYE_HEIGHT, PLAYER_RADIUS, GRAVITY } from '../core/config.js';
 import { camera, gameTime } from '../core/state.js';
-import { keys, mouse } from '../core/inputState.js';
+import { keys, mouse, touchMove } from '../core/inputState.js';
 import { resolveCircle, circleFree } from '../world/collision.js';
 import { audio } from '../audio/audio.js';
 import { adsT, reloading, throwT, switching, landDip, applyLandingImpact, resetWeaponState } from '../weapons/weaponSystem.js';
@@ -106,9 +106,10 @@ function updatePlayer(dt) {
     return;
   }
   player.invuln = Math.max(0, player.invuln - dt);
-  const fwdIn = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0);
-  const strafeIn = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
-  const shift = !!(keys['ShiftLeft'] || keys['ShiftRight']);
+  // 键盘为 -1/0/1，触屏虚拟摇杆为 -1..1 的模拟量，两者叠加后限制在 [-1, 1]
+  const fwdIn = clamp((keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0) + touchMove.y, -1, 1);
+  const strafeIn = clamp((keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0) + touchMove.x, -1, 1);
+  const shift = !!(keys['ShiftLeft'] || keys['ShiftRight'] || touchMove.sprint);
   const wantSprint = shift && fwdIn > 0 && !mouse.right && !mouse.left && adsT < 0.2 && !reloading && throwT <= 0 && !switching;
   player.sprinting = wantSprint && player.grounded;
   const fwdX = -Math.sin(player.yaw), fwdZ = -Math.cos(player.yaw);
@@ -116,8 +117,9 @@ function updatePlayer(dt) {
   let mx = fwdX * fwdIn + rightX * strafeIn;
   let mz = fwdZ * fwdIn + rightZ * strafeIn;
   const ml = Math.hypot(mx, mz);
+  const moveMag = Math.min(1, ml); // 摇杆推得越轻移速越慢；键盘满量输入时始终为 1
   if (ml > 0.01) { mx /= ml; mz /= ml; }
-  let speed = player.sprinting ? 7.4 : 4.6;
+  let speed = (player.sprinting ? 7.4 : 4.6) * moveMag;
   if (adsT > 0.3) speed *= lerp(1, 0.62, adsT);
   if (reloading) speed *= 0.85;
   player.vel.x = damp(player.vel.x, mx * speed, player.grounded ? 13 : 2.6, dt);
