@@ -18,10 +18,10 @@
 ## 在线试玩
 
 - **模块化版本（推荐，支持手机触屏）**：<https://blog.chen3feng.top/web-fps-game/src/>
-- 单文件版本（仅键鼠，桌面端）：<https://blog.chen3feng.top/web-fps-game/>
+- 单文件版本（支持手机触屏，也可直接打开本地文件）：<https://blog.chen3feng.top/web-fps-game/>
 
 > 由 GitHub Pages 托管；`https://chen3feng.github.io/web-fps-game/` 会跳转到上面的自定义域名地址。
-> 推荐使用 Chrome / Edge，需要联网加载 CDN 上的 Three.js。手机 / 平板请横屏打开模块化版本，
+> 推荐使用 Chrome / Edge，需要联网加载 CDN 上的 Three.js。手机 / 平板请横屏打开，
 > 会自动显示虚拟摇杆与触屏按钮，默认使用“低”画质（可在菜单中调整），详见下方“触屏操作”。
 
 ## 游戏截图
@@ -38,7 +38,7 @@
 
 ```
 .
-├── index.html          # 单文件版本（全部代码内联，可直接双击打开游玩，仅键鼠）
+├── index.html          # 单文件版本（全部代码内联，可直接双击打开游玩，支持键鼠与触屏）
 ├── requirements.md     # 最初的需求说明
 ├── screenshots/        # README 中的游戏截图
 ├── src/                # 模块化 ES Module 版本（推荐阅读）
@@ -51,7 +51,7 @@
 ```
 
 根目录的 `index.html` 是原始单文件版本；`src/` 是拆分后的模块化版本，两者玩法一致，
-**推荐从 `src/` 入手阅读代码**。触屏操作只在 `src/` 模块化版本中提供。
+均支持键盘鼠标与手机触屏，**推荐从 `src/` 入手阅读代码**。
 
 ## 运行
 

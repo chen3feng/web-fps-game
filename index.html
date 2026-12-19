@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>灰烬镇 · ASHEN TOWN — 第一人称射击</title>
 <style>
   :root{
@@ -173,6 +175,179 @@
   #deathStats b{display:block;font-size:24px;color:#fff;margin-top:3px;}
   #respawnTimer{margin-top:12px;font-size:12px;color:#8f8a81;letter-spacing:2px;}
   #pauseMenu .menu-title{font-size:28px;}
+
+  /* ---------- 触屏操作：虚拟摇杆、动作按钮、竖屏提示、菜单触屏说明与移动端 HUD 适配 ---------- */
+  html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+  canvas { touch-action: none; }
+  button, input, .btn, .qbtn { touch-action: manipulation; }
+
+  /* 菜单中的触屏说明：默认隐藏，触摸模式下替换键鼠说明 */
+  .touch-keys { display: none; }
+  .touch-tip { display: none; }
+  body.touch-mode .desktop-keys { display: none; }
+  body.touch-mode .touch-keys { display: grid; }
+  body.touch-mode .touch-tip { display: block; color: #b08968; }
+  body.touch-mode .menu-box { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  body.touch-mode #loading .ld-title { font-size: 34px; letter-spacing: 10px; }
+
+  /* 触屏控件容器 */
+  #touchUI{
+    position: fixed; inset: 0; z-index: 30; pointer-events: none; touch-action: none;
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    font-family: inherit;
+    --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
+    --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+    --btn: clamp(52px, 13.5vmin, 72px); --btn-sm: clamp(44px, 11.5vmin, 60px);
+    --fire: clamp(66px, 18vmin, 94px);
+  }
+  #touchUI, #touchUI * {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
+  }
+
+  /* 虚拟摇杆 */
+  .t-stick{
+    position: absolute; left: calc(12px + var(--sl)); bottom: calc(12px + var(--sb));
+    width: clamp(118px, 27vmin, 190px); height: clamp(118px, 27vmin, 190px);
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: auto; touch-action: none;
+  }
+  .t-stick-base{
+    position: relative; width: 78%; height: 78%; border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, rgba(20,22,28,.18) 0%, rgba(20,22,28,.32) 70%, rgba(20,22,28,.46) 100%);
+    border: 2px solid rgba(255,255,255,.26);
+    box-shadow: 0 4px 18px rgba(0,0,0,.35), inset 0 0 18px rgba(0,0,0,.3);
+  }
+  .t-stick.active .t-stick-base{ border-color: rgba(255,170,100,.65); }
+  .t-stick-knob{
+    position: absolute; left: 50%; top: 50%; width: 44%; height: 44%; border-radius: 50%;
+    transform: translate(-50%, -50%); will-change: transform;
+    background: radial-gradient(circle at 38% 32%, rgba(255,225,190,.95), rgba(255,148,74,.9) 55%, rgba(205,96,34,.92) 100%);
+    border: 2px solid rgba(255,240,220,.75);
+    box-shadow: 0 3px 12px rgba(0,0,0,.5);
+  }
+
+  /* 动作按钮 */
+  .tbtn{
+    position: absolute; display: flex; align-items: center; justify-content: center; padding: 0;
+    width: var(--btn); height: var(--btn); border-radius: 50%; pointer-events: auto; touch-action: none;
+    font-family: inherit; font-size: clamp(12px, 3.2vmin, 15px); font-weight: 700; letter-spacing: 1px; color: #fff;
+    background: rgba(12,14,18,.44); border: 1.6px solid rgba(255,255,255,.30);
+    text-shadow: 0 1px 3px rgba(0,0,0,.9);
+    box-shadow: 0 3px 12px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.12);
+    -webkit-appearance: none; appearance: none; outline: none;
+    transition: transform .06s, background .06s, border-color .06s;
+  }
+  .tbtn.pressed{ background: rgba(255,138,61,.42); border-color: rgba(255,190,130,.75); transform: scale(.94); }
+  .tbtn.active{ background: rgba(255,138,61,.5); border-color: rgba(255,200,140,.85); color: #fff8ef; }
+
+  #tbtnPause{
+    left: 50%; top: calc(10px + var(--st)); transform: translateX(-50%);
+    width: 48px; height: 38px; border-radius: 12px; font-size: 11px; letter-spacing: 1px;
+    background: rgba(12,14,18,.5);
+  }
+  #tbtnPause.pressed{ transform: translateX(-50%) scale(.94); }
+  #tbtnFire{
+    right: calc(16px + var(--sr)); bottom: calc(16px + var(--sb));
+    width: var(--fire); height: var(--fire); font-size: clamp(14px, 3.6vmin, 17px); letter-spacing: 2px;
+    background: rgba(230,80,40,.34); border-color: rgba(255,150,100,.62);
+  }
+  #tbtnFire.pressed{ background: rgba(255,110,50,.58); }
+  #tbtnAds{
+    right: calc(22px + var(--sr)); bottom: calc(var(--sb) + var(--fire) + 30px);
+  }
+  #tbtnJump{
+    right: calc(var(--sr) + var(--fire) + 30px); bottom: calc(var(--sb) + 10px);
+  }
+  #tbtnReload{
+    right: calc(var(--sr) + var(--fire) + 28px); bottom: calc(var(--sb) + 10px + var(--btn) + 10px);
+    width: var(--btn-sm); height: var(--btn-sm); font-size: clamp(10px, 2.8vmin, 13px); letter-spacing: 0;
+  }
+  #tbtnGrenade{
+    right: calc(var(--sr) + var(--fire) + 34px + var(--btn) + 10px); bottom: calc(var(--sb) + 12px);
+    width: var(--btn-sm); height: var(--btn-sm); font-size: clamp(10px, 2.8vmin, 13px); letter-spacing: 0;
+  }
+  #tbtnSwitch{
+    right: calc(var(--sr) + var(--fire) + 36px + var(--btn-sm) + 12px); bottom: calc(var(--sb) + 12px + var(--btn-sm) + 10px);
+    width: var(--btn-sm); height: var(--btn-sm); font-size: clamp(10px, 2.8vmin, 13px); letter-spacing: 0;
+  }
+
+  /* 竖屏提示 */
+  #rotateHint{
+    position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; padding: 24px; text-align: center; pointer-events: none;
+    background: rgba(5,6,9,.93); color: #ffe0b8;
+  }
+  #rotateHint .rh-icon{ font-size: 46px; line-height: 1; animation: rhSpin 2.2s ease-in-out infinite; }
+  #rotateHint .rh-title{ font-size: 22px; font-weight: 800; letter-spacing: 6px; }
+  #rotateHint .rh-sub{ font-size: 12px; color: #9a948c; letter-spacing: 2px; }
+  @keyframes rhSpin{ 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(90deg); } }
+
+  /* 触摸模式下的 HUD 适配 */
+  body.touch-mode #fps{ display: none; }
+  body.touch-mode #weaponSlots{ display: none; }
+  body.touch-mode #topLeft{
+    left: calc(14px + env(safe-area-inset-left, 0px)); top: calc(10px + env(safe-area-inset-top, 0px));
+    font-size: 11px; line-height: 1.5;
+  }
+  body.touch-mode #topLeft .obj{ font-size: 12px; letter-spacing: 1px; margin-bottom: 2px; }
+  body.touch-mode #killFeed{
+    left: calc(14px + env(safe-area-inset-left, 0px)); top: calc(76px + env(safe-area-inset-top, 0px)); font-size: 11px;
+  }
+  body.touch-mode #topRight{
+    right: calc(14px + env(safe-area-inset-right, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); font-size: 11px;
+  }
+  body.touch-mode #topRight .stat{ margin-bottom: 2px; gap: 6px; }
+  body.touch-mode #topRight .stat b{ font-size: 16px; min-width: 34px; }
+  body.touch-mode #healthBox{
+    left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+    width: clamp(140px, 28vw, 250px);
+  }
+  body.touch-mode #healthBox .hp-label{ font-size: 11px; margin-bottom: 4px; }
+  body.touch-mode #healthBox .hp-label b{ font-size: 18px; }
+  body.touch-mode #healthBox .hp-tags{ margin-top: 5px; font-size: 10px; justify-content: center; gap: 6px; }
+  body.touch-mode #ammoBox{
+    right: calc(16px + env(safe-area-inset-right, 0px)); top: calc(96px + env(safe-area-inset-top, 0px)); bottom: auto;
+  }
+  body.touch-mode #weaponName{ font-size: 11px; letter-spacing: 2px; }
+  body.touch-mode #ammoMag{ font-size: 34px; }
+  body.touch-mode #ammoReserve{ font-size: 15px; }
+  body.touch-mode #ammoType{ display: none; }
+  body.touch-mode #invulnTag{ top: calc(60px + env(safe-area-inset-top, 0px)); }
+  body.touch-mode #waveBanner{ top: 30%; }
+  body.touch-mode #waveBanner .wb-main{ font-size: 26px; letter-spacing: 6px; }
+  body.touch-mode #waveBanner .wb-sub{ font-size: 11px; letter-spacing: 2px; margin-top: 3px; }
+  body.touch-mode #streakBanner{ top: 19%; }
+  body.touch-mode #streakBanner .sb-main{ font-size: 20px; letter-spacing: 3px; }
+  body.touch-mode #streakBanner .sb-sub{ font-size: 11px; letter-spacing: 2px; }
+  body.touch-mode #reloadHint{ top: 52%; font-size: 12px; }
+  body.touch-mode #grenadeWarn{ top: 60%; font-size: 14px; }
+
+  /* 超窄横屏（如 568×320 的老款小屏手机）：缩小按钮并收窄血条，避免与按钮重叠 */
+  @media (max-width: 620px) and (orientation: landscape){
+    body.touch-mode #touchUI{ --btn: 46px; --btn-sm: 40px; --fire: 60px; }
+    body.touch-mode #healthBox{ width: clamp(120px, 24vw, 220px); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+    body.touch-mode #ammoBox{ top: calc(88px + env(safe-area-inset-top, 0px)); }
+    body.touch-mode #ammoMag{ font-size: 28px; }
+  }
+
+  /* 短屏（手机横屏）下压缩菜单，尽量让“开始游戏”无需滚动即可看到 */
+  @media (max-height: 520px) and (orientation: landscape){
+    body.touch-mode .menu-box{ padding: 16px 20px; }
+    body.touch-mode .menu-grid{ grid-template-columns: 1.05fr 1fr; gap: 12px; margin-top: 12px; }
+    body.touch-mode .menu-title{ font-size: 24px; letter-spacing: 6px; }
+    body.touch-mode .menu-title small{ font-size: 10px; letter-spacing: 3px; margin-top: 3px; }
+    body.touch-mode .card{ padding: 10px 12px; }
+    body.touch-mode .card h3{ margin-bottom: 6px; font-size: 13px; }
+    body.touch-mode .keys{ gap: 4px 10px; font-size: 12px; }
+    body.touch-mode .keys b{ min-width: 58px; padding: 1px 6px; font-size: 11px; }
+    body.touch-mode .row{ margin: 7px 0; gap: 8px; font-size: 12px; }
+    body.touch-mode .qbtn{ padding: 5px 12px; font-size: 12px; }
+    body.touch-mode .menu-actions{ margin-top: 10px; gap: 10px; }
+    body.touch-mode .btn{ padding: 9px 22px; font-size: 14px; }
+    body.touch-mode .menu-foot, body.touch-mode .qdesc{ display: none; }
+    body.touch-mode #pauseMenu .menu-box{ padding: 16px 20px; }
+  }
 </style>
 </head>
 <body>
@@ -194,7 +369,7 @@
     <div class="menu-grid">
       <div class="card">
         <h3>操作说明</h3>
-        <div class="keys">
+        <div class="keys desktop-keys">
           <b>W A S D</b><span>移动</span>
           <b>鼠标</b><span>视角 / 左键射击 · 右键瞄准</span>
           <b>Shift</b><span>奔跑</span>
@@ -204,6 +379,15 @@
           <b>G</b><span>投掷手雷</span>
           <b>F</b><span>全屏 / 退出全屏</span>
           <b>Esc</b><span>暂停游戏</span>
+        </div>
+        <div class="keys touch-keys">
+          <b>左摇杆</b><span>移动（推到底自动奔跑）</span>
+          <b>右屏拖动</b><span>转动视角</span>
+          <b>开火</b><span>按住连续射击（半自动武器点按）</span>
+          <b>瞄准</b><span>点按切换开镜</span>
+          <b>跳跃 / 换弹</b><span>屏幕右侧圆形按钮</span>
+          <b>手雷 / 切枪</b><span>屏幕右侧圆形按钮</span>
+          <b>暂停</b><span>屏幕顶部中间按钮</span>
         </div>
       </div>
       <div class="card">
@@ -215,13 +399,20 @@
             <button class="qbtn" data-q="low">低</button>
           </div>
         </div>
-        <div class="row"><span>鼠标灵敏度</span>
+        <div class="row"><span data-role="sens-label">鼠标灵敏度</span>
           <div style="display:flex;align-items:center;gap:10px;">
             <input type="range" data-role="sens" min="0.2" max="3" step="0.05" value="1">
             <span data-role="sensVal" style="width:36px;text-align:right;color:#ffc98a;">1.00</span>
           </div>
         </div>
-        <div style="margin-top:14px;font-size:12px;color:#8c877f;line-height:1.7;">
+        <div class="row"><span>触屏操作</span>
+          <div class="qbtns" data-role="touch">
+            <button class="qbtn" data-touch="auto">自动</button>
+            <button class="qbtn" data-touch="on">开启</button>
+            <button class="qbtn" data-touch="off">关闭</button>
+          </div>
+        </div>
+        <div class="qdesc" style="margin-top:14px;font-size:12px;color:#8c877f;line-height:1.7;">
           画质档位可随时切换：<br>
           <span style="color:#d8d3ca;">高</span>：全分辨率 · GTAO · 4x MSAA · 2048 阴影<br>
           <span style="color:#d8d3ca;">中</span>：0.85 倍率 · GTAO · 2x MSAA · 1024 阴影<br>
@@ -234,6 +425,7 @@
       <button class="btn btn-ghost" id="btnFsMenu">进入全屏</button>
     </div>
     <div class="menu-foot">提示：红色油桶可被引爆并引发连环爆炸；连续击杀可触发补给与炮火覆盖。</div>
+    <div class="menu-foot touch-tip">触屏提示：横屏游玩体验更佳；左摇杆移动，拖动右屏转动视角，右侧按钮开火 / 瞄准 / 跳跃 / 换弹 / 手雷 / 切枪。</div>
   </div>
 </div>
 
@@ -250,7 +442,7 @@
           <button class="qbtn" data-q="low">低</button>
         </div>
       </div>
-      <div class="row"><span>鼠标灵敏度</span>
+      <div class="row"><span data-role="sens-label">鼠标灵敏度</span>
         <div style="display:flex;align-items:center;gap:10px;">
           <input type="range" data-role="sens" min="0.2" max="3" step="0.05" value="1">
           <span data-role="sensVal" style="width:36px;text-align:right;color:#ffc98a;">1.00</span>
@@ -328,6 +520,29 @@
     <div class="wslot" data-slot="2"><span>泵动霰弹枪</span><span class="k">3</span></div>
     <div class="wslot" data-slot="3"><span>精确射手步枪</span><span class="k">4</span></div>
   </div>
+</div>
+
+<!-- 触屏控件：触摸模式且游戏中显示 -->
+<div id="touchUI" class="hidden">
+  <div id="touchStick" class="t-stick" aria-hidden="true">
+    <div id="touchStickBase" class="t-stick-base">
+      <div id="touchStickKnob" class="t-stick-knob"></div>
+    </div>
+  </div>
+  <button class="tbtn" id="tbtnPause" type="button">暂停</button>
+  <button class="tbtn" id="tbtnFire" type="button">开火</button>
+  <button class="tbtn" id="tbtnAds" type="button">瞄准</button>
+  <button class="tbtn" id="tbtnJump" type="button">跳跃</button>
+  <button class="tbtn" id="tbtnReload" type="button">换弹</button>
+  <button class="tbtn" id="tbtnGrenade" type="button">手雷</button>
+  <button class="tbtn" id="tbtnSwitch" type="button">切枪</button>
+</div>
+
+<!-- 竖屏提示：触摸模式且游戏中竖屏时显示 -->
+<div id="rotateHint" class="hidden">
+  <div class="rh-icon">⟳</div>
+  <div class="rh-title">请横屏游玩</div>
+  <div class="rh-sub">旋转设备以获得更好的视野与操作体验</div>
 </div>
 
 <script type="importmap">
@@ -5044,6 +5259,9 @@ function updateEnemies(dt) {
  * ========================================================================== */
 const keys = {};
 const mouse = { left: false, right: false };
+const touchMove = { x: 0, y: 0, sprint: false }; // 触屏摇杆输入（-1..1，y 正为前进）
+let touchDevice = false; // 是否为触摸设备
+let touchMode = false;   // 当前是否启用触屏操作模式
 let dead = false;
 let lastFireTime = -100;
 const playerForward = { x: 0, z: -1 };
@@ -5148,9 +5366,9 @@ function updatePlayer(dt) {
     return;
   }
   player.invuln = Math.max(0, player.invuln - dt);
-  const fwdIn = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0);
-  const strafeIn = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
-  const shift = !!(keys['ShiftLeft'] || keys['ShiftRight']);
+  const fwdIn = clamp((keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0) + touchMove.y, -1, 1);
+  const strafeIn = clamp((keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0) + touchMove.x, -1, 1);
+  const shift = !!(keys['ShiftLeft'] || keys['ShiftRight'] || touchMove.sprint);
   const wantSprint = shift && fwdIn > 0 && !mouse.right && !mouse.left && adsT < 0.2 && !reloading && throwT <= 0 && !switching;
   player.sprinting = wantSprint && player.grounded;
   const fwdX = -Math.sin(player.yaw), fwdZ = -Math.cos(player.yaw);
@@ -5158,8 +5376,9 @@ function updatePlayer(dt) {
   let mx = fwdX * fwdIn + rightX * strafeIn;
   let mz = fwdZ * fwdIn + rightZ * strafeIn;
   const ml = Math.hypot(mx, mz);
+  const moveMag = Math.min(1, ml);
   if (ml > 0.01) { mx /= ml; mz /= ml; }
-  let speed = player.sprinting ? 7.4 : 4.6;
+  let speed = (player.sprinting ? 7.4 : 4.6) * moveMag;
   if (adsT > 0.3) speed *= lerp(1, 0.62, adsT);
   if (reloading) speed *= 0.85;
   player.vel.x = damp(player.vel.x, mx * speed, player.grounded ? 13 : 2.6, dt);
@@ -6360,8 +6579,8 @@ function updateHUD(dt) {
     let hint = '';
     if (!dead) {
       if (reloading) hint = def.shellReload ? '装填霰弹中…（开火可打断）' : '换弹中…';
-      else if (w.mag === 0) hint = w.reserve > 0 ? '按 R 换弹' : '弹药耗尽 · 切换武器';
-      else if (w.mag <= Math.floor(def.magSize * 0.25) && w.reserve > 0 && !switching) hint = '按 R 换弹';
+      else if (w.mag === 0) hint = w.reserve > 0 ? (touchMode ? '点击「换弹」按钮' : '按 R 换弹') : '弹药耗尽 · 切换武器';
+      else if (w.mag <= Math.floor(def.magSize * 0.25) && w.reserve > 0 && !switching) hint = touchMode ? '点击「换弹」按钮' : '按 R 换弹';
     }
     _hudEls.reloadHint.style.opacity = hint ? '1' : '0';
     if (hint) _hudEls.reloadHint.textContent = hint;
@@ -6393,7 +6612,7 @@ function updateHUD(dt) {
 
 /* ---------------- 设置 UI 同步 ---------------- */
 function syncSettingsUI() {
-  document.querySelectorAll('.qbtns .qbtn').forEach((b) => {
+  document.querySelectorAll('.qbtns[data-role="quality"] .qbtn').forEach((b) => {
     b.classList.toggle('active', b.dataset.q === quality);
   });
   document.querySelectorAll('input[data-role="sens"]').forEach((inp) => {
@@ -6406,14 +6625,27 @@ function syncSettingsUI() {
 
 /* ---------------- 全屏 / 指针锁定 / 游戏状态切换 ---------------- */
 function toggleFullscreen() {
-  if (!document.fullscreenElement) {
-    const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
-    if (p && p.catch) p.catch(() => {});
+  if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+    const root = document.documentElement;
+    const fn = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!fn) return;
+    const p = fn.call(root);
+    if (p && p.then) {
+      p.then(() => {
+        // 触屏设备进入全屏后尝试锁定横屏（部分浏览器不支持，忽略失败）
+        if (touchMode && screen.orientation && screen.orientation.lock) {
+          try { const lp = screen.orientation.lock('landscape'); if (lp && lp.catch) lp.catch(() => {}); } catch (err) { /* 忽略 */ }
+        }
+      }).catch(() => {});
+    }
   } else if (document.exitFullscreen) {
     document.exitFullscreen().catch(() => {});
+  } else if (document.webkitExitFullscreen) {
+    try { document.webkitExitFullscreen(); } catch (err) { /* 忽略 */ }
   }
 }
 function requestLock() {
+  if (touchMode) return; // 触屏模式不需要指针锁定
   if (!renderer || !renderer.domElement) return;
   try {
     const p = renderer.domElement.requestPointerLock();
@@ -6433,6 +6665,7 @@ function startGame() {
   resetGameState();
   requestLock();
   updateWeaponHUD();
+  syncTouchUI();
 }
 function pauseGame() {
   if (gameState !== 'playing') return;
@@ -6442,6 +6675,7 @@ function pauseGame() {
   if (_hudEls.pauseMenu) _hudEls.pauseMenu.classList.remove('hidden');
   pointerLocked = false; // 立即失效，避免异步 pointerlockchange 误触发二次暂停
   if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (err) { /* 忽略 */ } }
+  syncTouchUI();
 }
 function resumeGame() {
   if (gameState !== 'paused') return;
@@ -6449,6 +6683,7 @@ function resumeGame() {
   gameState = 'playing';
   if (_hudEls.pauseMenu) _hudEls.pauseMenu.classList.add('hidden');
   requestLock();
+  syncTouchUI();
 }
 function restartGame() {
   if (gameState !== 'paused' && gameState !== 'playing') return;
@@ -6463,6 +6698,7 @@ function restartGame() {
   resetGameState();
   requestLock();
   updateWeaponHUD();
+  syncTouchUI();
 }
 
 /* ---------------- 输入事件 ---------------- */
@@ -6473,13 +6709,14 @@ function initInput() {
     pointerLocked = (document.pointerLockElement === canvas);
     if (!pointerLocked) {
       mouse.left = false; mouse.right = false;
-      for (const k in keys) keys[k] = false;
-      if (was && gameState === 'playing') pauseGame();
+      if (!touchMode) for (const k in keys) keys[k] = false;
+      // 触屏模式不依赖指针锁定，解锁事件不会触发暂停
+      if (was && gameState === 'playing' && !touchMode) pauseGame();
     }
   });
   document.addEventListener('pointerlockerror', () => { pointerLocked = false; });
   document.addEventListener('mousemove', (e) => {
-    if (gameState !== 'playing' || !pointerLocked || dead) return;
+    if (touchMode || gameState !== 'playing' || !pointerLocked || dead) return;
     const sens = 0.0022 * sensitivity;
     player.yaw -= e.movementX * sens;
     player.pitch = clamp(player.pitch - e.movementY * sens, -1.45, 1.45);
@@ -6487,6 +6724,7 @@ function initInput() {
     lookDelta.y += e.movementY;
   });
   canvas.addEventListener('mousedown', (e) => {
+    if (touchMode) return; // 触屏模式由触屏操作层处理指针事件
     if (gameState !== 'playing') return;
     if (!pointerLocked) { requestLock(); return; }
     if (dead) { respawnPlayer(); return; }
@@ -6554,7 +6792,7 @@ function initInput() {
   on('btnFsMenu', () => toggleFullscreen());
   on('btnFsPause', () => toggleFullscreen());
   on('btnRespawn', () => { if (gameState === 'playing' || gameState === 'paused') { if (gameState === 'paused') { gameState = 'playing'; if (_hudEls.pauseMenu) _hudEls.pauseMenu.classList.add('hidden'); } respawnPlayer(); requestLock(); } });
-  document.querySelectorAll('.qbtns .qbtn').forEach((b) => {
+  document.querySelectorAll('.qbtns[data-role="quality"] .qbtn').forEach((b) => {
     b.addEventListener('click', () => setQuality(b.dataset.q));
   });
   document.querySelectorAll('input[data-role="sens"]').forEach((inp) => {
@@ -6566,9 +6804,297 @@ function initInput() {
   syncSettingsUI();
 }
 
+/* ---------------- 触屏操作：检测与切换 / 虚拟摇杆 / 拖动视角 / 动作按钮 ---------------- */
+const TOUCH_PREF_KEY = 'ashen_touch_mode'; // 菜单中的“触屏操作”偏好：auto | on | off
+const TOUCH_LOOK_BASE = 0.0032;            // 触屏视角系数（弧度 / CSS 像素），再乘以灵敏度设置
+const TOUCH_STICK_DEADZONE = 0.12;         // 摇杆死区
+let touchPref = 'auto';
+let _touchInited = false;
+const _tEl = {}; // 触屏控件 DOM 引用
+const _tLook = { id: null, x: 0, y: 0 };                       // 当前用于转动视角的手指
+const _tStick = { id: null, cx: 0, cy: 0, maxR: 40 };          // 当前按住摇杆的手指与摇杆圆心
+
+function detectTouchDevice() {
+  const mq = window.matchMedia;
+  if (mq && mq('(pointer: coarse)').matches) return true;
+  if (mq && mq('(pointer: fine)').matches) return false;
+  return (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+}
+function loadTouchPref() {
+  try {
+    const p = localStorage.getItem(TOUCH_PREF_KEY);
+    if (p === 'auto' || p === 'on' || p === 'off') return p;
+  } catch (err) { /* 忽略存储不可用 */ }
+  return 'auto';
+}
+function saveTouchPref(p) {
+  try { localStorage.setItem(TOUCH_PREF_KEY, p); } catch (err) { /* 忽略存储不可用 */ }
+}
+function resolveTouchMode() {
+  // URL 参数 ?touch=1 / ?touch=0 可强制开关（便于调试与混合设备）
+  const q = new URLSearchParams(location.search).get('touch');
+  if (q === '1' || q === 'true') return true;
+  if (q === '0' || q === 'false') return false;
+  if (touchPref === 'on') return true;
+  if (touchPref === 'off') return false;
+  return detectTouchDevice();
+}
+function setTouchPref(p) {
+  if (p !== 'auto' && p !== 'on' && p !== 'off') return;
+  touchPref = p;
+  saveTouchPref(p);
+  applyTouchMode();
+}
+function applyTouchMode() {
+  const on = resolveTouchMode();
+  touchDevice = detectTouchDevice();
+  touchMode = on;
+  document.body.classList.toggle('touch-mode', on);
+  document.querySelectorAll('[data-role="touch"] .qbtn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.touch === touchPref);
+  });
+  document.querySelectorAll('[data-role="sens-label"]').forEach((s) => {
+    s.textContent = on ? '视角灵敏度' : '鼠标灵敏度';
+  });
+  // iOS Safari 等不支持全屏 API 的环境隐藏“进入全屏”按钮
+  const root = document.documentElement;
+  const noFs = on && !root.requestFullscreen && !root.webkitRequestFullscreen;
+  for (const id of ['btnFsMenu', 'btnFsPause']) {
+    const b = $(id);
+    if (b) b.classList.toggle('hidden', noFs);
+  }
+  syncTouchUI();
+}
+// 控件显隐：仅在触摸模式 + 游戏中显示
+function syncTouchUI() {
+  const ui = _tEl.ui;
+  if (ui) {
+    const show = touchMode && gameState === 'playing';
+    ui.classList.toggle('hidden', !show);
+    if (!show) resetTouchInput();
+  }
+  syncOrientationHint();
+}
+function syncOrientationHint() {
+  const hint = _tEl.rotateHint;
+  if (!hint) return;
+  const portrait = window.innerHeight > window.innerWidth;
+  hint.classList.toggle('hidden', !(touchMode && gameState === 'playing' && portrait));
+}
+// 清空触屏输入（暂停 / 死亡 / 失焦时调用）
+function resetTouchInput() {
+  _tLook.id = null;
+  _tStick.id = null;
+  touchMove.x = 0; touchMove.y = 0; touchMove.sprint = false;
+  mouse.left = false; mouse.right = false;
+  keys['Space'] = false;
+  if (_tEl.fire) _tEl.fire.classList.remove('pressed');
+  if (_tEl.jump) _tEl.jump.classList.remove('pressed');
+  if (_tEl.reload) _tEl.reload.classList.remove('pressed');
+  if (_tEl.grenade) _tEl.grenade.classList.remove('pressed');
+  if (_tEl.switch) _tEl.switch.classList.remove('pressed');
+  if (_tEl.ads) { _tEl.ads.classList.remove('pressed'); _tEl.ads.classList.remove('active'); }
+  if (_tEl.stick) _tEl.stick.classList.remove('active');
+  if (_tEl.knob) _tEl.knob.style.transform = 'translate(-50%, -50%)';
+}
+function applyStickPointer(e) {
+  const dx = e.clientX - _tStick.cx, dy = e.clientY - _tStick.cy;
+  const len = Math.hypot(dx, dy);
+  const maxR = Math.max(1, _tStick.maxR);
+  let nx = 0, ny = 0;
+  if (len > 0.001) {
+    const k = Math.min(1, len / maxR);
+    nx = (dx / len) * k; ny = (dy / len) * k;
+  }
+  const mag = Math.hypot(nx, ny);
+  let outMag = 0;
+  if (mag > TOUCH_STICK_DEADZONE) {
+    outMag = clamp((mag - TOUCH_STICK_DEADZONE) / (1 - TOUCH_STICK_DEADZONE), 0, 1);
+    const ox = (nx / mag) * outMag, oy = (ny / mag) * outMag;
+    touchMove.x = ox;
+    touchMove.y = -oy; // 屏幕向上为前进
+  } else {
+    touchMove.x = 0; touchMove.y = 0;
+  }
+  touchMove.sprint = outMag > 0.92 && touchMove.y > 0.55;
+  if (_tEl.knob) {
+    _tEl.knob.style.transform = 'translate(calc(-50% + ' + (nx * maxR).toFixed(1) + 'px), calc(-50% + ' + (ny * maxR).toFixed(1) + 'px))';
+  }
+}
+function bindStick() {
+  const area = _tEl.stick, base = _tEl.stickBase;
+  if (!area || !base) return;
+  area.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (gameState !== 'playing' || dead || _tStick.id !== null) return;
+    _tStick.id = e.pointerId;
+    const rect = base.getBoundingClientRect();
+    _tStick.cx = rect.left + rect.width / 2;
+    _tStick.cy = rect.top + rect.height / 2;
+    _tStick.maxR = rect.width * 0.30;
+    try { area.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
+    area.classList.add('active');
+    applyStickPointer(e);
+  });
+  area.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== _tStick.id) return;
+    e.preventDefault();
+    applyStickPointer(e);
+  });
+  const end = (e) => {
+    if (e.pointerId !== _tStick.id) return;
+    _tStick.id = null;
+    touchMove.x = 0; touchMove.y = 0; touchMove.sprint = false;
+    area.classList.remove('active');
+    if (_tEl.knob) _tEl.knob.style.transform = 'translate(-50%, -50%)';
+  };
+  area.addEventListener('pointerup', end);
+  area.addEventListener('pointercancel', end);
+  area.addEventListener('lostpointercapture', end);
+}
+function bindTouchLook() {
+  const canvas = renderer && renderer.domElement;
+  if (!canvas) return;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!touchMode || gameState !== 'playing' || dead || _tLook.id !== null) return;
+    _tLook.id = e.pointerId; _tLook.x = e.clientX; _tLook.y = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
+    e.preventDefault();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== _tLook.id) return;
+    if (!touchMode || gameState !== 'playing' || dead) { _tLook.id = null; return; }
+    const dx = e.clientX - _tLook.x, dy = e.clientY - _tLook.y;
+    _tLook.x = e.clientX; _tLook.y = e.clientY;
+    const sens = TOUCH_LOOK_BASE * sensitivity;
+    player.yaw -= dx * sens;
+    player.pitch = clamp(player.pitch - dy * sens, -1.45, 1.45);
+    lookDelta.x += dx; lookDelta.y += dy;
+    e.preventDefault();
+  });
+  const end = (e) => { if (e.pointerId === _tLook.id) _tLook.id = null; };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('lostpointercapture', end);
+}
+// 按住类按钮：按下触发 down，松开/取消/失焦触发 up
+function bindHoldButton(btn, down, up) {
+  if (!btn) return;
+  let activeId = null;
+  const release = (e) => {
+    if (e && activeId !== null && e.pointerId !== activeId) return;
+    activeId = null;
+    btn.classList.remove('pressed');
+    if (up) up();
+  };
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (gameState !== 'playing') return;
+    activeId = e.pointerId;
+    try { btn.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
+    btn.classList.add('pressed');
+    if (down) down(e);
+  });
+  btn.addEventListener('pointerup', release);
+  btn.addEventListener('pointercancel', release);
+  btn.addEventListener('lostpointercapture', release);
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+// 点按类按钮：按下立即触发一次，松开只做视觉反馈
+function bindTapButton(btn, action) {
+  if (!btn) return;
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (gameState !== 'playing') return;
+    btn.classList.add('pressed');
+    action(e);
+  });
+  const release = (e) => {
+    e.preventDefault(); e.stopPropagation();
+    btn.classList.remove('pressed');
+  };
+  btn.addEventListener('pointerup', release);
+  btn.addEventListener('pointercancel', release);
+  btn.addEventListener('pointerleave', release);
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+function bindTouchButtons() {
+  // 开火：按住持续射击（自动武器连发，半自动武器受 semiLatch 限制只打一发）
+  bindHoldButton(_tEl.fire, () => { if (!dead) mouse.left = true; }, () => { mouse.left = false; });
+  // 跳跃：按住 Space，由 player.jumpLatch 控制每次落地只跳一次
+  bindHoldButton(_tEl.jump, () => { if (!dead) keys['Space'] = true; }, () => { keys['Space'] = false; });
+  // 瞄准 / 开镜：点按切换
+  if (_tEl.ads) {
+    _tEl.ads.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (gameState !== 'playing' || dead) return;
+      mouse.right = !mouse.right;
+      _tEl.ads.classList.toggle('active', mouse.right);
+      _tEl.ads.classList.toggle('pressed', mouse.right);
+    });
+    const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
+    _tEl.ads.addEventListener('pointerup', stop);
+    _tEl.ads.addEventListener('pointercancel', stop);
+    _tEl.ads.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  bindTapButton(_tEl.reload, () => { if (!dead) startReload(); });
+  bindTapButton(_tEl.grenade, () => { if (!dead) startGrenadeThrow(); });
+  bindTapButton(_tEl.switch, () => { if (!dead && weapons.length) switchWeapon((curWeapon + 1) % weapons.length); });
+  // 暂停：直接调用 pauseGame，随后由 syncTouchUI 隐藏控件并清空输入
+  if (_tEl.pause) {
+    _tEl.pause.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (gameState !== 'playing') return;
+      _tEl.pause.classList.add('pressed');
+      pauseGame();
+    });
+    const release = (e) => { e.preventDefault(); e.stopPropagation(); _tEl.pause.classList.remove('pressed'); };
+    _tEl.pause.addEventListener('pointerup', release);
+    _tEl.pause.addEventListener('pointercancel', release);
+    _tEl.pause.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+}
+function initTouchControls() {
+  if (_touchInited) return;
+  _touchInited = true;
+  touchPref = loadTouchPref();
+  _tEl.ui = $('touchUI');
+  _tEl.rotateHint = $('rotateHint');
+  _tEl.stick = $('touchStick');
+  _tEl.stickBase = $('touchStickBase');
+  _tEl.knob = $('touchStickKnob');
+  _tEl.fire = $('tbtnFire');
+  _tEl.ads = $('tbtnAds');
+  _tEl.jump = $('tbtnJump');
+  _tEl.reload = $('tbtnReload');
+  _tEl.grenade = $('tbtnGrenade');
+  _tEl.switch = $('tbtnSwitch');
+  _tEl.pause = $('tbtnPause');
+  bindStick();
+  bindTouchLook();
+  bindTouchButtons();
+  // 菜单中的“触屏操作”按钮
+  document.querySelectorAll('[data-role="touch"] .qbtn').forEach((b) => {
+    b.addEventListener('click', () => setTouchPref(b.dataset.touch));
+  });
+  // 窗口尺寸 / 方向变化：更新竖屏提示（渲染尺寸由 onWindowResize 处理）
+  window.addEventListener('resize', syncOrientationHint);
+  window.addEventListener('orientationchange', () => setTimeout(syncOrientationHint, 120));
+  // 失焦 / 切后台时清空触屏输入，避免卡住摇杆或按钮
+  window.addEventListener('blur', () => { if (touchMode) resetTouchInput(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && touchMode) resetTouchInput(); });
+  // 角色死亡时清空触屏输入
+  updaters.push(() => {
+    if (!dead || !touchMode) return;
+    if (touchMove.x || touchMove.y || mouse.left || mouse.right || keys['Space'] || _tStick.id !== null || _tLook.id !== null) resetTouchInput();
+  });
+  applyTouchMode();
+}
+
 function initHUD() {
   cacheHudEls();
   initInput();
+  initTouchControls();
   syncSettingsUI();
 }
 
@@ -6689,6 +7215,8 @@ async function init() {
     await tick();
     setLoading(94, '正在准备界面与音频…');
     initHUD();
+    if (touchMode) setQuality('low');
+    window.addEventListener('resize', onWindowResize);
     initParticleSystemsWarmup();
     setupMenuCamera();
     renderFrame(0.016);
@@ -6743,6 +7271,7 @@ window.__ashen = {
   get composer() { return composer; },
   get quality() { return quality; },
   get fps() { return _fpsValue; },
+  get touchMode() { return touchMode; },
   mouse, keys,
   tick: (dt = 1 / 60) => { if (gameState === 'playing') updateGameplay(dt); },
   renderOnce: () => { if (gameState === 'menu') { updateMenuCamera(0.016); updateEffects(0.016); } renderFrame(0.016); },
