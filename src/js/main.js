@@ -31,6 +31,7 @@ import { startGame, pauseGame, resumeGame, restartGame } from './ui/menus.js';
 import { initInput } from './ui/input.js';
 import { syncSettingsUI } from './ui/settings.js';
 import { initTouchControls } from './ui/touch.js';
+import { initPWA } from './ui/pwa.js';
 
 function initHUD() {
   cacheHudEls();
@@ -153,6 +154,7 @@ async function init() {
     setLoading(94, '正在准备界面与音频…');
     initHUD();
     initTouchControls();
+    initPWA();
     // 触屏设备默认使用“低”画质以保证帧率，可在菜单中随时切换
     if (touchMode) setQuality('low');
     window.addEventListener('resize', onWindowResize);

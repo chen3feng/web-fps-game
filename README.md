@@ -23,6 +23,21 @@
 > 由 GitHub Pages 托管；`https://chen3feng.github.io/web-fps-game/` 会跳转到上面的自定义域名地址。
 > 推荐使用 Chrome / Edge，需要联网加载 CDN 上的 Three.js。手机 / 平板请横屏打开，
 > 会自动显示虚拟摇杆与触屏按钮，默认使用“低”画质（可在菜单中调整），详见下方“触屏操作”。
+> 两个版本均支持安装为 PWA 应用，详见下方“安装为应用（PWA）”。
+
+## 安装为应用（PWA）
+
+两个版本都提供了 Web App Manifest 与 Service Worker，可以像原生应用一样安装到桌面或手机主屏幕，
+并以独立窗口（横屏）运行：
+
+- **Chrome / Edge（桌面）**：打开在线试玩地址，点击地址栏右侧的“安装”图标；
+  或点击主菜单中的“安装应用”按钮（浏览器支持时才会出现）。
+- **Android（Chrome / Edge）**：打开在线试玩地址，浏览器会提示“安装应用”或通过菜单“添加到主屏幕 / 安装应用”。
+- **iOS（Safari）**：点击分享按钮 → “添加到主屏幕”。
+
+首次联网加载后，Service Worker 会缓存页面、脚本、样式、图标以及 CDN 上的 Three.js 模块，
+之后即使离线也能从主屏幕启动游戏（发布新版本时更新 `sw.js` 中的 `VERSION` 即可刷新缓存）。
+`file://` 直接打开单文件版时浏览器不启用 Service Worker，但游戏本身仍可正常运行。
 
 ## 游戏截图
 
@@ -39,10 +54,14 @@
 ```
 .
 ├── index.html          # 单文件版本（全部代码内联，可直接双击打开游玩，支持键鼠与触屏）
+├── manifest.webmanifest # 单文件版本的 PWA 清单
+├── sw.js               # Service Worker（离线缓存，同时服务单文件版与模块化版）
+├── icons/              # PWA 图标（192 / 512 / maskable / apple-touch-icon）
 ├── requirements.md     # 最初的需求说明
 ├── screenshots/        # README 中的游戏截图
 ├── src/                # 模块化 ES Module 版本（推荐阅读）
 │   ├── index.html      # 入口页面
+│   ├── manifest.webmanifest # 模块化版本的 PWA 清单
 │   ├── styles/         # CSS 样式
 │   ├── js/             # 按功能拆分的 JS 模块
 │   └── README.md       # 模块化版本说明与目录结构

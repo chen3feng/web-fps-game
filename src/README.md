@@ -21,6 +21,7 @@ npx serve src
 ```
 src/
 ├── index.html              入口页面：DOM 骨架 + importmap + 加载 ./js/main.js
+├── manifest.webmanifest    PWA 清单（独立窗口、图标、横屏方向）
 ├── styles/
 │   ├── base.css            变量、页面重置、菜单通用组件
 │   ├── overlays.css        加载界面、死亡结算界面
@@ -85,7 +86,8 @@ src/
         ├── settings.js     鼠标灵敏度与设置 UI 同步
         ├── menus.js        全屏、指针锁定、开始/暂停/继续/重开
         ├── input.js        鼠标键盘滚轮事件与按钮绑定
-        └── touch.js        触屏操作层：触屏模式检测/切换、虚拟摇杆、视角拖动、触屏动作按钮
+        ├── touch.js        触屏操作层：触屏模式检测/切换、虚拟摇杆、视角拖动、触屏动作按钮
+        └── pwa.js          PWA 支持：注册 Service Worker（../sw.js）与“安装应用”按钮
 ```
 
 ## 架构说明
@@ -100,6 +102,7 @@ initRenderer → buildTextures → buildCanvasTextures + initMaterials → initS
 ```
 
 每一步之间用 `await tick()` 让出主线程以刷新加载进度条。
+`initPWA()` 会注册仓库根目录的 `../sw.js`（离线缓存）并绑定“安装应用”按钮（仅 HTTPS / localhost 生效）。
 
 ### 每帧流程
 

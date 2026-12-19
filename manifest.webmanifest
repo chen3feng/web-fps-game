@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "灰烬镇 · ASHEN TOWN",
+  "short_name": "灰烬镇",
+  "description": "基于 Three.js（WebGL2）的第一人称生存射击游戏，纯学习项目。模型、贴图与音效全部由代码程序化生成。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#07080b",
+  "theme_color": "#0b0c10",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/gameplay.png", "sizes": "1600x900", "type": "image/png", "form_factor": "wide", "label": "第一人称战斗" },
+    { "src": "screenshots/main-menu.png", "sizes": "1600x900", "type": "image/png", "form_factor": "wide", "label": "主菜单" },
+    { "src": "screenshots/mobile.png", "sizes": "1688x780", "type": "image/png", "form_factor": "wide", "label": "手机触屏操作" }
+  ]
+}
