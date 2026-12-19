@@ -13,12 +13,21 @@
 - **世界**：150m × 150m 废弃工业小镇，几何、PBR 纹理、天空、音效全部程序化生成
 - **玩法**：波次生存射击，4 把武器、3 种敌人、可引爆油桶、手雷、连杀奖励与炮火支援
 
+## 游戏截图
+
+| 主菜单 | 第一人称战斗 |
+| --- | --- |
+| ![主菜单](screenshots/main-menu.png) | ![战斗画面](screenshots/gameplay.png) |
+
+![爆炸特效](screenshots/explosion.png)
+
 ## 仓库结构
 
 ```
 .
 ├── index.html          # 单文件版本（全部代码内联，可直接双击打开游玩）
 ├── requirements.md     # 最初的需求说明
+├── screenshots/        # README 中的游戏截图
 ├── src/                # 模块化 ES Module 版本（推荐阅读）
 │   ├── index.html      # 入口页面
 │   ├── styles/         # CSS 样式
