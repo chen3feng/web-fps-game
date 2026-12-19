@@ -12,6 +12,36 @@
 <link rel="icon" type="image/png" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <title>灰烬镇 · ASHEN TOWN — 第一人称射击</title>
+<script>
+  // 提前按系统语言 / 语言偏好翻译加载界面，避免模块加载期间闪现中文
+  (function () {
+    var LANG_KEY = 'ashen_lang';
+    var p = 'auto';
+    try { p = localStorage.getItem(LANG_KEY) || 'auto'; } catch (e) { /* 忽略 */ }
+    var lang = 'auto';
+    if (p === 'zh' || p === 'en') lang = p;
+    else {
+      var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'zh'];
+      lang = 'en';
+      for (var i = 0; i < langs.length; i++) {
+        var s = String(langs[i]).toLowerCase();
+        if (s.indexOf('zh') === 0) { lang = 'zh'; break; }
+        if (s.indexOf('en') === 0) { lang = 'en'; break; }
+      }
+    }
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    if (lang === 'en') {
+      document.title = 'ASHEN TOWN — First-Person Shooter';
+      var meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (meta) meta.setAttribute('content', 'ASHEN TOWN');
+      document.addEventListener('DOMContentLoaded', function () {
+        var el = document.querySelector('#loading .ld-title'); if (el) el.textContent = 'ASHEN TOWN';
+        el = document.getElementById('loadingText'); if (el) el.textContent = 'Initializing renderer…';
+        el = document.querySelector('#loading .ld-tip'); if (el) el.textContent = 'Recommended: Chrome / Edge · Requires WebGL2';
+      });
+    }
+  })();
+</script>
 <style>
   :root{
     --accent:#ff8a3d; --accent2:#ffc46b; --danger:#ff4040; --ok:#7dffb0;
@@ -361,64 +391,71 @@
 
 <!-- 加载界面 -->
 <div id="loading">
-  <div class="ld-title">灰烬镇</div>
+  <div class="ld-title" data-i18n="app.name">灰烬镇</div>
   <div class="ld-sub">A S H E N &nbsp; T O W N</div>
   <div class="ld-bar-wrap"><div class="ld-bar" id="loadingBar"></div></div>
-  <div class="ld-text" id="loadingText">正在初始化渲染器…</div>
-  <div class="ld-tip">建议使用 Chrome / Edge 浏览器 · 支持 WebGL2</div>
+  <div class="ld-text" id="loadingText" data-i18n="loading.renderer">正在初始化渲染器…</div>
+  <div class="ld-tip" data-i18n="loading.tip">建议使用 Chrome / Edge 浏览器 · 支持 WebGL2</div>
 </div>
 
 <!-- 主菜单 -->
 <div id="mainMenu" class="menu hidden">
   <div class="menu-box">
-    <div class="menu-title">灰烬镇<small>ASHEN TOWN · 废弃工业小镇生存射击</small></div>
+    <div class="menu-title"><span data-i18n="app.name">灰烬镇</span><small data-i18n="app.subtitle">ASHEN TOWN · 废弃工业小镇生存射击</small></div>
     <div class="menu-grid">
       <div class="card">
-        <h3>操作说明</h3>
+        <h3 data-i18n="menu.controls">操作说明</h3>
         <div class="keys desktop-keys">
-          <b>W A S D</b><span>移动</span>
-          <b>鼠标</b><span>视角 / 左键射击 · 右键瞄准</span>
-          <b>Shift</b><span>奔跑</span>
-          <b>空格</b><span>跳跃</span>
-          <b>R</b><span>换弹</span>
-          <b>1 - 4 / 滚轮</b><span>切换武器</span>
-          <b>G</b><span>投掷手雷</span>
-          <b>F</b><span>全屏 / 退出全屏</span>
-          <b>Esc</b><span>暂停游戏</span>
+          <b>W A S D</b><span data-i18n="key.move">移动</span>
+          <b data-i18n="key.mouse">鼠标</b><span data-i18n="key.mouseDesc">视角 / 左键射击 · 右键瞄准</span>
+          <b>Shift</b><span data-i18n="key.sprint">奔跑</span>
+          <b data-i18n="key.space">空格</b><span data-i18n="key.jump">跳跃</span>
+          <b>R</b><span data-i18n="key.reload">换弹</span>
+          <b data-i18n="key.weapon">1 - 4 / 滚轮</b><span data-i18n="key.switchWeapon">切换武器</span>
+          <b>G</b><span data-i18n="key.grenade">投掷手雷</span>
+          <b>F</b><span data-i18n="key.fullscreen">全屏 / 退出全屏</span>
+          <b>Esc</b><span data-i18n="key.pause">暂停游戏</span>
         </div>
         <div class="keys touch-keys">
-          <b>左摇杆</b><span>移动（推到底自动奔跑）</span>
-          <b>右屏拖动</b><span>转动视角</span>
-          <b>开火</b><span>按住连续射击（半自动武器点按）</span>
-          <b>瞄准</b><span>点按切换开镜</span>
-          <b>跳跃 / 换弹</b><span>屏幕右侧圆形按钮</span>
-          <b>手雷 / 切枪</b><span>屏幕右侧圆形按钮</span>
-          <b>暂停</b><span>屏幕顶部中间按钮</span>
+          <b data-i18n="key.leftStick">左摇杆</b><span data-i18n="key.moveTouch">移动（推到底自动奔跑）</span>
+          <b data-i18n="key.dragLook">右屏拖动</b><span data-i18n="key.look">转动视角</span>
+          <b data-i18n="key.fire">开火</b><span data-i18n="key.fireDesc">按住连续射击（半自动武器点按）</span>
+          <b data-i18n="key.aim">瞄准</b><span data-i18n="key.aimDesc">点按切换开镜</span>
+          <b data-i18n="key.jumpReload">跳跃 / 换弹</b><span data-i18n="key.rightButtons">屏幕右侧圆形按钮</span>
+          <b data-i18n="key.grenadeSwitch">手雷 / 切枪</b><span data-i18n="key.rightButtons">屏幕右侧圆形按钮</span>
+          <b data-i18n="key.pauseTouch">暂停</b><span data-i18n="key.topCenter">屏幕顶部中间按钮</span>
         </div>
       </div>
       <div class="card">
-        <h3>游戏设置</h3>
-        <div class="row"><span>画质档位</span>
+        <h3 data-i18n="menu.settings">游戏设置</h3>
+        <div class="row"><span data-i18n="settings.quality">画质档位</span>
           <div class="qbtns" data-role="quality">
-            <button class="qbtn" data-q="high">高</button>
-            <button class="qbtn" data-q="medium">中</button>
-            <button class="qbtn" data-q="low">低</button>
+            <button class="qbtn" data-q="high" data-i18n="settings.qHigh">高</button>
+            <button class="qbtn" data-q="medium" data-i18n="settings.qMedium">中</button>
+            <button class="qbtn" data-q="low" data-i18n="settings.qLow">低</button>
           </div>
         </div>
-        <div class="row"><span data-role="sens-label">鼠标灵敏度</span>
+        <div class="row"><span data-role="sens-label" data-i18n="settings.sensMouse">鼠标灵敏度</span>
           <div style="display:flex;align-items:center;gap:10px;">
             <input type="range" data-role="sens" min="0.2" max="3" step="0.05" value="1">
             <span data-role="sensVal" style="width:36px;text-align:right;color:#ffc98a;">1.00</span>
           </div>
         </div>
-        <div class="row"><span>触屏操作</span>
+        <div class="row"><span data-i18n="settings.touch">触屏操作</span>
           <div class="qbtns" data-role="touch">
-            <button class="qbtn" data-touch="auto">自动</button>
-            <button class="qbtn" data-touch="on">开启</button>
-            <button class="qbtn" data-touch="off">关闭</button>
+            <button class="qbtn" data-touch="auto" data-i18n="settings.touchAuto">自动</button>
+            <button class="qbtn" data-touch="on" data-i18n="settings.touchOn">开启</button>
+            <button class="qbtn" data-touch="off" data-i18n="settings.touchOff">关闭</button>
           </div>
         </div>
-        <div class="qdesc" style="margin-top:14px;font-size:12px;color:#8c877f;line-height:1.7;">
+        <div class="row"><span data-i18n="settings.lang">语言</span>
+          <div class="qbtns" data-role="lang">
+            <button class="qbtn" data-lang="auto" data-i18n="settings.langAuto">自动</button>
+            <button class="qbtn" data-lang="zh" data-i18n="settings.langZh">中文</button>
+            <button class="qbtn" data-lang="en" data-i18n="settings.langEn">English</button>
+          </div>
+        </div>
+        <div class="qdesc" data-i18n-html="settings.qualityDesc" style="margin-top:14px;font-size:12px;color:#8c877f;line-height:1.7;">
           画质档位可随时切换：<br>
           <span style="color:#d8d3ca;">高</span>：全分辨率 · GTAO · 4x MSAA · 2048 阴影<br>
           <span style="color:#d8d3ca;">中</span>：0.85 倍率 · GTAO · 2x MSAA · 1024 阴影<br>
@@ -427,55 +464,62 @@
       </div>
     </div>
     <div class="menu-actions">
-      <button class="btn btn-primary" id="btnStart">开始游戏</button>
-      <button class="btn btn-ghost hidden" id="btnInstall" type="button">安装应用</button>
-      <button class="btn btn-ghost" id="btnFsMenu">进入全屏</button>
+      <button class="btn btn-primary" id="btnStart" data-i18n="btn.start">开始游戏</button>
+      <button class="btn btn-ghost hidden" id="btnInstall" type="button" data-i18n="btn.install">安装应用</button>
+      <button class="btn btn-ghost" id="btnFsMenu" data-i18n="btn.fullscreen">进入全屏</button>
     </div>
-    <div class="menu-foot">提示：红色油桶可被引爆并引发连环爆炸；连续击杀可触发补给与炮火覆盖。</div>
-    <div class="menu-foot touch-tip">触屏提示：横屏游玩体验更佳；左摇杆移动，拖动右屏转动视角，右侧按钮开火 / 瞄准 / 跳跃 / 换弹 / 手雷 / 切枪。</div>
+    <div class="menu-foot" data-i18n="menu.tip">提示：红色油桶可被引爆并引发连环爆炸；连续击杀可触发补给与炮火覆盖。</div>
+    <div class="menu-foot touch-tip" data-i18n="menu.touchTip">触屏提示：横屏游玩体验更佳；左摇杆移动，拖动右屏转动视角，右侧按钮开火 / 瞄准 / 跳跃 / 换弹 / 手雷 / 切枪。</div>
   </div>
 </div>
 
 <!-- 暂停菜单 -->
 <div id="pauseMenu" class="menu hidden">
   <div class="menu-box" style="width:min(620px,92vw);">
-    <div class="menu-title">已暂停<small>PAUSED</small></div>
+    <div class="menu-title"><span data-i18n="pause.title">已暂停</span><small data-i18n="pause.sub">PAUSED</small></div>
     <div class="card" style="margin-top:18px;">
-      <h3>游戏设置</h3>
-      <div class="row"><span>画质档位</span>
+      <h3 data-i18n="menu.settings">游戏设置</h3>
+      <div class="row"><span data-i18n="settings.quality">画质档位</span>
         <div class="qbtns" data-role="quality">
-          <button class="qbtn" data-q="high">高</button>
-          <button class="qbtn" data-q="medium">中</button>
-          <button class="qbtn" data-q="low">低</button>
+          <button class="qbtn" data-q="high" data-i18n="settings.qHigh">高</button>
+          <button class="qbtn" data-q="medium" data-i18n="settings.qMedium">中</button>
+          <button class="qbtn" data-q="low" data-i18n="settings.qLow">低</button>
         </div>
       </div>
-      <div class="row"><span data-role="sens-label">鼠标灵敏度</span>
+      <div class="row"><span data-role="sens-label" data-i18n="settings.sensMouse">鼠标灵敏度</span>
         <div style="display:flex;align-items:center;gap:10px;">
           <input type="range" data-role="sens" min="0.2" max="3" step="0.05" value="1">
           <span data-role="sensVal" style="width:36px;text-align:right;color:#ffc98a;">1.00</span>
         </div>
       </div>
+      <div class="row"><span data-i18n="settings.lang">语言</span>
+        <div class="qbtns" data-role="lang">
+          <button class="qbtn" data-lang="auto" data-i18n="settings.langAuto">自动</button>
+          <button class="qbtn" data-lang="zh" data-i18n="settings.langZh">中文</button>
+          <button class="qbtn" data-lang="en" data-i18n="settings.langEn">English</button>
+        </div>
+      </div>
     </div>
     <div class="menu-actions">
-      <button class="btn btn-primary" id="btnResume">继续游戏</button>
-      <button class="btn btn-ghost" id="btnRestart">重新开始</button>
-      <button class="btn btn-ghost" id="btnFsPause">进入全屏</button>
+      <button class="btn btn-primary" id="btnResume" data-i18n="btn.resume">继续游戏</button>
+      <button class="btn btn-ghost" id="btnRestart" data-i18n="btn.restart">重新开始</button>
+      <button class="btn btn-ghost" id="btnFsPause" data-i18n="btn.fullscreen">进入全屏</button>
     </div>
-    <div class="menu-foot">按 Esc 也可继续游戏；若鼠标未被锁定，请点击“继续游戏”。</div>
+    <div class="menu-foot" data-i18n="pause.foot">按 Esc 也可继续游戏；若鼠标未被锁定，请点击“继续游戏”。</div>
   </div>
 </div>
 
 <!-- 死亡界面 -->
 <div id="deathOverlay" class="hidden">
   <div class="death-box">
-    <h2>你已阵亡</h2>
-    <div class="sub">Y O U &nbsp; D I E D</div>
+    <h2 data-i18n="death.title">你已阵亡</h2>
+    <div class="sub" data-i18n="death.sub">Y O U &nbsp; D I E D</div>
     <div id="deathStats">
-      <div>击杀数<b id="dsKills">0</b></div>
-      <div>得分<b id="dsScore">0</b></div>
-      <div>抵达波次<b id="dsWave">1</b></div>
+      <div><span data-i18n="death.kills">击杀数</span><b id="dsKills">0</b></div>
+      <div><span data-i18n="death.score">得分</span><b id="dsScore">0</b></div>
+      <div><span data-i18n="death.wave">抵达波次</span><b id="dsWave">1</b></div>
     </div>
-    <button class="btn btn-primary" id="btnRespawn">立即重生</button>
+    <button class="btn btn-primary" id="btnRespawn" data-i18n="btn.respawn">立即重生</button>
     <div id="respawnTimer">5.0 秒后自动重生</div>
   </div>
 </div>
@@ -483,49 +527,49 @@
 <!-- HUD -->
 <div id="hud" class="hidden">
   <div id="topLeft" class="shadow">
-    <div class="obj">目标：肃清全部敌人</div>
-    <div class="sub" id="objSub">存活敌人：0</div>
+    <div class="obj" data-i18n="hud.objective">目标：肃清全部敌人</div>
+    <div class="sub" id="objSub" data-i18n="hud.enemiesAlive">存活敌人：0</div>
     <div class="sub" id="streakInfo"></div>
   </div>
   <div id="topRight" class="shadow">
-    <div class="stat"><span>得分</span><b id="scoreNum">0</b></div>
-    <div class="stat"><span>击杀</span><b id="killsNum">0</b></div>
-    <div class="stat"><span>波次</span><b id="waveNum">1</b></div>
+    <div class="stat"><span data-i18n="hud.score">得分</span><b id="scoreNum">0</b></div>
+    <div class="stat"><span data-i18n="hud.kills">击杀</span><b id="killsNum">0</b></div>
+    <div class="stat"><span data-i18n="hud.wave">波次</span><b id="waveNum">1</b></div>
     <div id="fps">60 FPS</div>
   </div>
   <div id="killFeed"></div>
   <div id="crosshair"><div class="ch t"></div><div class="ch b"></div><div class="ch l"></div><div class="ch r"></div><div class="dot"></div></div>
   <div id="hitmarker"><div class="hm"></div><div class="hm"></div><div class="hm"></div><div class="hm"></div></div>
   <div id="damageDirs"></div>
-  <div id="waveBanner"><div class="wb-main" id="wbMain">第 1 波</div><div class="wb-sub" id="wbSub">敌人正在接近…</div></div>
+  <div id="waveBanner"><div class="wb-main" id="wbMain" data-i18n="hud.waveBanner">第 1 波</div><div class="wb-sub" id="wbSub" data-i18n="hud.waveSub">敌人正在接近…</div></div>
   <div id="streakBanner"><div class="sb-main" id="sbMain"></div><div class="sb-sub" id="sbSub"></div></div>
   <div id="scorePopups"></div>
-  <div id="reloadHint">按 R 换弹</div>
-  <div id="grenadeWarn">⚠ 手雷！</div>
-  <div id="invulnTag">重新部署 · 短暂无敌</div>
+  <div id="reloadHint" data-i18n="hud.reloadHint">按 R 换弹</div>
+  <div id="grenadeWarn" data-i18n="hud.grenadeWarn">⚠ 手雷！</div>
+  <div id="invulnTag" data-i18n="hud.invulnTag">重新部署 · 短暂无敌</div>
   <div id="scopeOverlay">
     <div class="scope-hole"></div>
     <div class="sc-h h1"></div><div class="sc-h v1"></div>
     <div class="sc-dot"></div>
   </div>
   <div id="healthBox" class="shadow">
-    <div class="hp-label"><span>生命值</span><b id="healthNum">100</b></div>
+    <div class="hp-label"><span data-i18n="hud.health">生命值</span><b id="healthNum">100</b></div>
     <div id="healthBar"><div id="healthDelay"></div><div id="healthFill"></div></div>
     <div class="hp-tags">
-      <div class="hp-tag" id="grenadeTag">手雷 × 3</div>
-      <div class="hp-tag" id="weaponTag">突击步枪</div>
+      <div class="hp-tag" id="grenadeTag" data-i18n="hud.grenades">手雷 × 3</div>
+      <div class="hp-tag" id="weaponTag" data-i18n="weapon.ar.name">突击步枪</div>
     </div>
   </div>
   <div id="ammoBox" class="shadow">
-    <div id="weaponName">突击步枪</div>
+    <div id="weaponName" data-i18n="weapon.ar.name">突击步枪</div>
     <div id="ammoLine"><span id="ammoMag">30</span><span id="ammoReserve">/ 180</span></div>
-    <div id="ammoType">全自动 · 5.56</div>
+    <div id="ammoType" data-i18n="weapon.ar.type">全自动 · 5.56</div>
   </div>
   <div id="weaponSlots">
-    <div class="wslot" data-slot="0"><span>突击步枪</span><span class="k">1</span></div>
-    <div class="wslot" data-slot="1"><span>冲锋枪</span><span class="k">2</span></div>
-    <div class="wslot" data-slot="2"><span>泵动霰弹枪</span><span class="k">3</span></div>
-    <div class="wslot" data-slot="3"><span>精确射手步枪</span><span class="k">4</span></div>
+    <div class="wslot" data-slot="0"><span data-i18n="weapon.ar.name">突击步枪</span><span class="k">1</span></div>
+    <div class="wslot" data-slot="1"><span data-i18n="weapon.smg.name">冲锋枪</span><span class="k">2</span></div>
+    <div class="wslot" data-slot="2"><span data-i18n="weapon.shotgun.name">泵动霰弹枪</span><span class="k">3</span></div>
+    <div class="wslot" data-slot="3"><span data-i18n="weapon.dmr.name">精确射手步枪</span><span class="k">4</span></div>
   </div>
 </div>
 
@@ -536,20 +580,20 @@
       <div id="touchStickKnob" class="t-stick-knob"></div>
     </div>
   </div>
-  <button class="tbtn" id="tbtnPause" type="button">暂停</button>
-  <button class="tbtn" id="tbtnFire" type="button">开火</button>
-  <button class="tbtn" id="tbtnAds" type="button">瞄准</button>
-  <button class="tbtn" id="tbtnJump" type="button">跳跃</button>
-  <button class="tbtn" id="tbtnReload" type="button">换弹</button>
-  <button class="tbtn" id="tbtnGrenade" type="button">手雷</button>
-  <button class="tbtn" id="tbtnSwitch" type="button">切枪</button>
+  <button class="tbtn" id="tbtnPause" type="button" data-i18n="touch.pause">暂停</button>
+  <button class="tbtn" id="tbtnFire" type="button" data-i18n="touch.fire">开火</button>
+  <button class="tbtn" id="tbtnAds" type="button" data-i18n="touch.aim">瞄准</button>
+  <button class="tbtn" id="tbtnJump" type="button" data-i18n="touch.jump">跳跃</button>
+  <button class="tbtn" id="tbtnReload" type="button" data-i18n="touch.reload">换弹</button>
+  <button class="tbtn" id="tbtnGrenade" type="button" data-i18n="touch.grenade">手雷</button>
+  <button class="tbtn" id="tbtnSwitch" type="button" data-i18n="touch.switch">切枪</button>
 </div>
 
 <!-- 竖屏提示：触摸模式且游戏中竖屏时显示 -->
 <div id="rotateHint" class="hidden">
   <div class="rh-icon">⟳</div>
-  <div class="rh-title">请横屏游玩</div>
-  <div class="rh-sub">旋转设备以获得更好的视野与操作体验</div>
+  <div class="rh-title" data-i18n="rotate.title">请横屏游玩</div>
+  <div class="rh-sub" data-i18n="rotate.sub">旋转设备以获得更好的视野与操作体验</div>
 </div>
 
 <script type="importmap">
@@ -577,6 +621,460 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* ============================================================================
+ *  〇、国际化（i18n）：中英文文案、系统语言检测、语言切换
+ * ========================================================================== */
+// 国际化（i18n）：中英文文案表、系统语言检测、界面语言切换与 DOM 自动翻译
+// 语言偏好保存在 localStorage（'auto' | 'zh' | 'en'），默认 'auto' 跟随系统语言；
+// 不支持的系统语言回退为英语。新增语言时在 STRINGS 中添加对应语言表即可。
+const LANG_PREF_KEY = 'ashen_lang';
+const listeners = [];
+let langPref = 'auto';
+let lang = 'zh';
+let _inited = false;
+
+const STRINGS = {
+  zh: {
+    'app.name': '灰烬镇',
+    'app.title': '灰烬镇 · ASHEN TOWN — 第一人称射击',
+    'app.subtitle': 'ASHEN TOWN · 废弃工业小镇生存射击',
+
+    'loading.tip': '建议使用 Chrome / Edge 浏览器 · 支持 WebGL2',
+    'loading.renderer': '正在初始化渲染器…',
+    'loading.textures': '正在生成程序化 PBR 纹理…',
+    'loading.decals': '正在生成贴花 / 招牌 / 材质…',
+    'loading.sky': '正在生成天空与环境光照…',
+    'loading.world': '正在搭建废弃工业小镇…',
+    'loading.fx': '正在初始化粒子与贴花池…',
+    'loading.lights': '正在点亮火焰与应急灯…',
+    'loading.weapons': '正在装配武器与第一人称视图模型…',
+    'loading.enemies': '正在部署敌人模型与寻路网格…',
+    'loading.post': '正在构建后期处理链…',
+    'loading.shaders': '正在预编译着色器…',
+    'loading.ui': '正在准备界面与音频…',
+    'loading.ready': '准备就绪',
+    'loading.failed': '初始化失败：',
+
+    'diag.file': '不能直接双击打开 file:// 页面。请在项目根目录运行：python -m http.server 8080 --directory src，然后访问 http://localhost:8080/',
+    'diag.script': '模块加载失败：请确认通过 HTTP 服务器访问，且浏览器能联网加载 cdn.jsdelivr.net 上的 Three.js（按 F12 查看控制台错误）。',
+    'diag.timeout': '加载超时：请确认通过 HTTP 服务器访问（不能直接双击 file://），且浏览器能联网加载 cdn.jsdelivr.net 上的 Three.js（按 F12 查看控制台错误）。',
+
+    'menu.controls': '操作说明',
+    'key.move': '移动',
+    'key.mouse': '鼠标',
+    'key.mouseDesc': '视角 / 左键射击 · 右键瞄准',
+    'key.sprint': '奔跑',
+    'key.space': '空格',
+    'key.jump': '跳跃',
+    'key.reload': '换弹',
+    'key.weapon': '1 - 4 / 滚轮',
+    'key.switchWeapon': '切换武器',
+    'key.grenade': '投掷手雷',
+    'key.fullscreen': '全屏 / 退出全屏',
+    'key.pause': '暂停游戏',
+    'key.leftStick': '左摇杆',
+    'key.moveTouch': '移动（推到底自动奔跑）',
+    'key.dragLook': '右屏拖动',
+    'key.look': '转动视角',
+    'key.fire': '开火',
+    'key.fireDesc': '按住连续射击（半自动武器点按）',
+    'key.aim': '瞄准',
+    'key.aimDesc': '点按切换开镜',
+    'key.jumpReload': '跳跃 / 换弹',
+    'key.rightButtons': '屏幕右侧圆形按钮',
+    'key.grenadeSwitch': '手雷 / 切枪',
+    'key.pauseTouch': '暂停',
+    'key.topCenter': '屏幕顶部中间按钮',
+
+    'menu.settings': '游戏设置',
+    'settings.quality': '画质档位',
+    'settings.qHigh': '高',
+    'settings.qMedium': '中',
+    'settings.qLow': '低',
+    'settings.sensMouse': '鼠标灵敏度',
+    'settings.sensTouch': '视角灵敏度',
+    'settings.touch': '触屏操作',
+    'settings.touchAuto': '自动',
+    'settings.touchOn': '开启',
+    'settings.touchOff': '关闭',
+    'settings.lang': '语言',
+    'settings.langAuto': '自动',
+    'settings.langZh': '中文',
+    'settings.langEn': 'English',
+    'settings.qualityDesc': '画质档位可随时切换：<br><span style="color:#d8d3ca;">高</span>：全分辨率 · GTAO · 4x MSAA · 2048 阴影<br><span style="color:#d8d3ca;">中</span>：0.85 倍率 · GTAO · 2x MSAA · 1024 阴影<br><span style="color:#d8d3ca;">低</span>：0.65 倍率 · 关闭 AO · 关闭 MSAA · 512 阴影',
+
+    'btn.start': '开始游戏',
+    'btn.install': '安装应用',
+    'btn.fullscreen': '进入全屏',
+    'btn.exitFullscreen': '退出全屏',
+    'btn.resume': '继续游戏',
+    'btn.restart': '重新开始',
+    'btn.respawn': '立即重生',
+    'menu.tip': '提示：红色油桶可被引爆并引发连环爆炸；连续击杀可触发补给与炮火覆盖。',
+    'menu.touchTip': '触屏提示：横屏游玩体验更佳；左摇杆移动，拖动右屏转动视角，右侧按钮开火 / 瞄准 / 跳跃 / 换弹 / 手雷 / 切枪。',
+
+    'pause.title': '已暂停',
+    'pause.sub': 'PAUSED',
+    'pause.foot': '按 Esc 也可继续游戏；若鼠标未被锁定，请点击“继续游戏”。',
+
+    'death.title': '你已阵亡',
+    'death.sub': 'Y O U \u00a0 D I E D',
+    'death.kills': '击杀数',
+    'death.score': '得分',
+    'death.wave': '抵达波次',
+    'death.respawnTimer': '{s} 秒后自动重生',
+
+    'hud.objective': '目标：肃清全部敌人',
+    'hud.enemiesAlive': '存活敌人：0',
+    'hud.score': '得分',
+    'hud.kills': '击杀',
+    'hud.wave': '波次',
+    'hud.waveBanner': '第 1 波',
+    'hud.waveSub': '敌人正在接近…',
+    'hud.reloadHint': '按 R 换弹',
+    'hud.grenadeWarn': '⚠ 手雷！',
+    'hud.invulnTag': '重新部署 · 短暂无敌',
+    'hud.health': '生命值',
+    'hud.grenades': '手雷 × 3',
+
+    'touch.pause': '暂停',
+    'touch.fire': '开火',
+    'touch.aim': '瞄准',
+    'touch.jump': '跳跃',
+    'touch.reload': '换弹',
+    'touch.grenade': '手雷',
+    'touch.switch': '切枪',
+
+    'rotate.title': '请横屏游玩',
+    'rotate.sub': '旋转设备以获得更好的视野与操作体验',
+
+    'weapon.ar.name': '突击步枪',
+    'weapon.ar.type': '全自动 · 5.56',
+    'weapon.smg.name': '冲锋枪',
+    'weapon.smg.type': '全自动 · 9mm',
+    'weapon.shotgun.name': '泵动霰弹枪',
+    'weapon.shotgun.type': '泵动 · 12 号霰弹',
+    'weapon.dmr.name': '精确射手步枪',
+    'weapon.dmr.type': '半自动 · 7.62',
+
+    'enemy.rifleman.name': '步枪兵',
+    'enemy.rusher.name': '突击手',
+    'enemy.heavy.name': '重装兵',
+
+    'score.kill': '击杀 {name}',
+    'score.headshotKill': '爆头击杀 {name}',
+    'score.explosiveKill': '{head}爆炸击杀 {name}',
+    'score.headshotPrefix': '爆头',
+    'score.multi2': '双杀',
+    'score.multi3': '三杀',
+    'score.multi4': '四杀',
+    'score.multiRampage': '狂暴连杀',
+    'score.points': '+{pts} 分',
+    'score.streak3.title': '三连杀',
+    'score.streak3.sub': '备弹已补满 · +100',
+    'score.streak5.title': '五连杀',
+    'score.streak5.sub': '生命回满 · 手雷 +2 · +200',
+    'score.streak7.title': '七连杀',
+    'score.streak7.sub': '炮击支援已呼叫 · +300',
+    'score.streak10.title': '十连杀',
+    'score.streak10.sub': '全部武器弹药补满 · +500',
+
+    'wave.banner': '第 {n} 波',
+    'wave.sub1': '敌人数量 {n} · 守住阵地',
+    'wave.sub3': '重装兵出现 · 瞄准头部',
+    'wave.subN': '敌人数量 {n} · 强度提升',
+    'wave.clearedTitle': '第 {n} 波已肃清',
+    'wave.clearedSub': '补给已投放 · 奖励 +{bonus}',
+    'wave.clearedStreakTitle': '波次肃清',
+    'wave.clearedStreakSub': '生命 +45 · 手雷 +2 · 备弹补给',
+
+    'hud.grenadeCount': '手雷 × {n}',
+    'hud.enemiesCount': '存活敌人：{alive} / {total}',
+    'hud.enemiesReinforce': '（增援 {n}）',
+    'hud.areaClear': '区域已肃清 · 下一波即将到来…',
+    'hud.getReady': '准备迎战…',
+    'hud.streak': '连杀 ×{n}',
+    'hud.toAmmo': ' · 距备弹补给 {n}',
+    'hud.toHeal': ' · 距回满生命 {n}',
+    'hud.toArtillery': ' · 距炮击支援 {n}',
+    'hud.toFullAmmo': ' · 距全弹补给 {n}',
+    'hud.reloadKey': '按 R 换弹',
+    'hud.reloadTouch': '点击「换弹」按钮',
+    'hud.reloadingShell': '装填霰弹中…（开火可打断）',
+    'hud.reloading': '换弹中…',
+    'hud.noAmmo': '弹药耗尽 · 切换武器',
+    'hud.grenadeIncoming': '⚠ 手雷来袭！ {d}m · {t}s',
+    'hud.invuln': '重新部署 · 短暂无敌 {t}s',
+    'hud.respawnIn': '{t} 秒后自动重生',
+  },
+
+  en: {
+    'app.name': 'ASHEN TOWN',
+    'app.title': 'ASHEN TOWN — First-Person Shooter',
+    'app.subtitle': 'ASHEN TOWN · Abandoned Industrial Town Survival Shooter',
+
+    'loading.tip': 'Recommended: Chrome / Edge · Requires WebGL2',
+    'loading.renderer': 'Initializing renderer…',
+    'loading.textures': 'Generating procedural PBR textures…',
+    'loading.decals': 'Generating decals / signs / materials…',
+    'loading.sky': 'Building sky and ambient lighting…',
+    'loading.world': 'Constructing the abandoned industrial town…',
+    'loading.fx': 'Initializing particle and decal pools…',
+    'loading.lights': 'Lighting fires and emergency lamps…',
+    'loading.weapons': 'Assembling weapons and first-person viewmodels…',
+    'loading.enemies': 'Deploying enemy models and nav grid…',
+    'loading.post': 'Building post-processing chain…',
+    'loading.shaders': 'Precompiling shaders…',
+    'loading.ui': 'Preparing UI and audio…',
+    'loading.ready': 'Ready',
+    'loading.failed': 'Initialization failed: ',
+
+    'diag.file': 'Cannot open via file:// directly. Run in the project root: python -m http.server 8080 --directory src, then visit http://localhost:8080/',
+    'diag.script': 'Module failed to load: make sure you are serving over HTTP and the browser can reach cdn.jsdelivr.net for Three.js (press F12 to check console errors).',
+    'diag.timeout': 'Loading timed out: make sure you are serving over HTTP (not file://) and the browser can reach cdn.jsdelivr.net for Three.js (press F12 to check console errors).',
+
+    'menu.controls': 'Controls',
+    'key.move': 'Move',
+    'key.mouse': 'Mouse',
+    'key.mouseDesc': 'Look / LMB fire · RMB aim',
+    'key.sprint': 'Sprint',
+    'key.space': 'Space',
+    'key.jump': 'Jump',
+    'key.reload': 'Reload',
+    'key.weapon': '1 - 4 / Wheel',
+    'key.switchWeapon': 'Switch weapon',
+    'key.grenade': 'Throw grenade',
+    'key.fullscreen': 'Fullscreen / Exit fullscreen',
+    'key.pause': 'Pause game',
+    'key.leftStick': 'Left stick',
+    'key.moveTouch': 'Move (push to sprint)',
+    'key.dragLook': 'Drag right side',
+    'key.look': 'Look around',
+    'key.fire': 'Fire',
+    'key.fireDesc': 'Hold to fire (tap for semi-auto)',
+    'key.aim': 'Aim',
+    'key.aimDesc': 'Tap to toggle scope/aim',
+    'key.jumpReload': 'Jump / Reload',
+    'key.rightButtons': 'Round buttons on the right',
+    'key.grenadeSwitch': 'Grenade / Switch',
+    'key.pauseTouch': 'Pause',
+    'key.topCenter': 'Top-center button',
+
+    'menu.settings': 'Settings',
+    'settings.quality': 'Quality',
+    'settings.qHigh': 'High',
+    'settings.qMedium': 'Medium',
+    'settings.qLow': 'Low',
+    'settings.sensMouse': 'Mouse sensitivity',
+    'settings.sensTouch': 'Look sensitivity',
+    'settings.touch': 'Touch controls',
+    'settings.touchAuto': 'Auto',
+    'settings.touchOn': 'On',
+    'settings.touchOff': 'Off',
+    'settings.lang': 'Language',
+    'settings.langAuto': 'Auto',
+    'settings.langZh': '中文',
+    'settings.langEn': 'English',
+    'settings.qualityDesc': 'Quality can be changed at any time:<br><span style="color:#d8d3ca;">High</span>: Full resolution · GTAO · 4x MSAA · 2048 shadows<br><span style="color:#d8d3ca;">Medium</span>: 0.85x scale · GTAO · 2x MSAA · 1024 shadows<br><span style="color:#d8d3ca;">Low</span>: 0.65x scale · AO off · MSAA off · 512 shadows',
+
+    'btn.start': 'Start Game',
+    'btn.install': 'Install App',
+    'btn.fullscreen': 'Enter Fullscreen',
+    'btn.exitFullscreen': 'Exit Fullscreen',
+    'btn.resume': 'Resume',
+    'btn.restart': 'Restart',
+    'btn.respawn': 'Respawn Now',
+    'menu.tip': 'Tip: Red barrels explode and chain-react; kill streaks trigger supplies and artillery support.',
+    'menu.touchTip': 'Touch tip: Landscape is recommended; left stick to move, drag the right side to look, right buttons for fire / aim / jump / reload / grenade / switch.',
+
+    'pause.title': 'PAUSED',
+    'pause.sub': 'GAME PAUSED',
+    'pause.foot': 'Press Esc to resume; if the mouse is not locked, click "Resume".',
+
+    'death.title': 'YOU DIED',
+    'death.sub': 'Y O U \u00a0 D I E D',
+    'death.kills': 'Kills',
+    'death.score': 'Score',
+    'death.wave': 'Wave Reached',
+    'death.respawnTimer': 'Respawning in {s}s',
+
+    'hud.objective': 'Objective: Eliminate all enemies',
+    'hud.enemiesAlive': 'Enemies alive: 0',
+    'hud.score': 'Score',
+    'hud.kills': 'Kills',
+    'hud.wave': 'Wave',
+    'hud.waveBanner': 'Wave 1',
+    'hud.waveSub': 'Enemies approaching…',
+    'hud.reloadHint': 'Press R to reload',
+    'hud.grenadeWarn': '⚠ Grenade!',
+    'hud.invulnTag': 'Redeploying · Brief invulnerability',
+    'hud.health': 'Health',
+    'hud.grenades': 'Grenades × 3',
+
+    'touch.pause': 'Pause',
+    'touch.fire': 'Fire',
+    'touch.aim': 'Aim',
+    'touch.jump': 'Jump',
+    'touch.reload': 'Reload',
+    'touch.grenade': 'Grenade',
+    'touch.switch': 'Switch',
+
+    'rotate.title': 'Rotate to Landscape',
+    'rotate.sub': 'Rotate your device for a better view and controls',
+
+    'weapon.ar.name': 'Assault Rifle',
+    'weapon.ar.type': 'Full-Auto · 5.56',
+    'weapon.smg.name': 'SMG',
+    'weapon.smg.type': 'Full-Auto · 9mm',
+    'weapon.shotgun.name': 'Pump Shotgun',
+    'weapon.shotgun.type': 'Pump · 12 Gauge',
+    'weapon.dmr.name': 'Marksman Rifle',
+    'weapon.dmr.type': 'Semi-Auto · 7.62',
+
+    'enemy.rifleman.name': 'Rifleman',
+    'enemy.rusher.name': 'Rusher',
+    'enemy.heavy.name': 'Heavy',
+
+    'score.kill': 'Kill {name}',
+    'score.headshotKill': 'Headshot Kill {name}',
+    'score.explosiveKill': '{head}Explosive Kill {name}',
+    'score.headshotPrefix': 'Headshot ',
+    'score.multi2': 'Double Kill',
+    'score.multi3': 'Triple Kill',
+    'score.multi4': 'Quad Kill',
+    'score.multiRampage': 'Rampage',
+    'score.points': '+{pts} pts',
+    'score.streak3.title': '3 Kill Streak',
+    'score.streak3.sub': 'Reserve ammo refilled · +100',
+    'score.streak5.title': '5 Kill Streak',
+    'score.streak5.sub': 'Health restored · +2 grenades · +200',
+    'score.streak7.title': '7 Kill Streak',
+    'score.streak7.sub': 'Artillery support called · +300',
+    'score.streak10.title': '10 Kill Streak',
+    'score.streak10.sub': 'All ammo refilled · +500',
+
+    'wave.banner': 'Wave {n}',
+    'wave.sub1': 'Enemies: {n} · Hold your ground',
+    'wave.sub3': 'Heavies incoming · Aim for the head',
+    'wave.subN': 'Enemies: {n} · Intensity rising',
+    'wave.clearedTitle': 'Wave {n} Cleared',
+    'wave.clearedSub': 'Supplies delivered · Bonus +{bonus}',
+    'wave.clearedStreakTitle': 'Wave Cleared',
+    'wave.clearedStreakSub': '+45 health · +2 grenades · ammo resupply',
+
+    'hud.grenadeCount': 'Grenades × {n}',
+    'hud.enemiesCount': 'Enemies alive: {alive} / {total}',
+    'hud.enemiesReinforce': ' (reinforcements {n})',
+    'hud.areaClear': 'Area clear · Next wave incoming…',
+    'hud.getReady': 'Get ready…',
+    'hud.streak': 'Streak ×{n}',
+    'hud.toAmmo': ' · {n} to ammo resupply',
+    'hud.toHeal': ' · {n} to full heal',
+    'hud.toArtillery': ' · {n} to artillery',
+    'hud.toFullAmmo': ' · {n} to full resupply',
+    'hud.reloadKey': 'Press R to reload',
+    'hud.reloadTouch': 'Tap Reload',
+    'hud.reloadingShell': 'Loading shells… (fire to interrupt)',
+    'hud.reloading': 'Reloading…',
+    'hud.noAmmo': 'Out of ammo · Switch weapon',
+    'hud.grenadeIncoming': '⚠ Incoming grenade! {d}m · {t}s',
+    'hud.invuln': 'Redeploying · Invulnerable {t}s',
+    'hud.respawnIn': 'Respawning in {t}s',
+  },
+};
+
+/* ---------------- 语言检测与偏好 ---------------- */
+function detectSystemLang() {
+  const list = (navigator.languages && navigator.languages.length)
+    ? navigator.languages
+    : [navigator.language || 'zh-CN'];
+  for (const l of list) {
+    const s = String(l).toLowerCase();
+    if (s.indexOf('zh') === 0) return 'zh';
+    if (s.indexOf('en') === 0) return 'en';
+  }
+  return 'en'; // 其他未支持的系统语言默认使用英语
+}
+
+function resolveLang(pref = langPref) {
+  if (pref === 'zh' || pref === 'en') return pref;
+  return detectSystemLang();
+}
+
+function loadLangPref() {
+  try {
+    const p = localStorage.getItem(LANG_PREF_KEY);
+    if (p === 'auto' || p === 'zh' || p === 'en') return p;
+  } catch (err) { /* 忽略存储不可用 */ }
+  return 'auto';
+}
+
+function saveLangPref(pref) {
+  try { localStorage.setItem(LANG_PREF_KEY, pref); } catch (err) { /* 忽略存储不可用 */ }
+}
+
+/* ---------------- 文案查询 ---------------- */
+// t('key', { name: 'x' })：支持 {name} 占位符替换；缺失时回退中文，再回退 key 本身
+function t(key, params) {
+  const dict = STRINGS[lang] || STRINGS.zh;
+  let s = dict[key];
+  if (s === undefined) s = STRINGS.zh[key];
+  if (s === undefined) return key;
+  if (params) {
+    s = s.replace(/\{(\w+)\}/g, (m, k) => (params[k] !== undefined ? params[k] : m));
+  }
+  return s;
+}
+
+function getLang() { return lang; }
+function getLangPref() { return langPref; }
+function onLangChange(fn) { if (typeof fn === 'function') listeners.push(fn); }
+
+/* ---------------- DOM 应用与切换 ---------------- */
+function applyI18n() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = t('app.title');
+  const meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (meta) meta.setAttribute('content', t('app.name'));
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    el.innerHTML = t(el.dataset.i18nHtml);
+  });
+  document.querySelectorAll('[data-role="lang"] .qbtn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.lang === langPref);
+  });
+  for (const fn of listeners) {
+    try { fn(lang); } catch (err) { console.warn('[i18n] listener error', err); }
+  }
+}
+
+function setLangPref(pref) {
+  if (pref !== 'auto' && pref !== 'zh' && pref !== 'en') return;
+  langPref = pref;
+  saveLangPref(pref);
+  lang = resolveLang();
+  applyI18n();
+}
+
+function initI18n() {
+  if (_inited) return;
+  _inited = true;
+  langPref = loadLangPref();
+  lang = resolveLang();
+  document.querySelectorAll('[data-role="lang"] .qbtn').forEach((b) => {
+    b.addEventListener('click', () => setLangPref(b.dataset.lang));
+  });
+  // 偏好为“自动”时，系统语言变化后实时切换
+  window.addEventListener('languagechange', () => {
+    if (langPref !== 'auto') return;
+    const next = resolveLang();
+    if (next !== lang) { lang = next; applyI18n(); }
+  });
+  applyI18n();
+}
 
 /* ============================================================================
  *  一、工具函数
@@ -3423,7 +3921,7 @@ const BASE_FOV = 75;
 const THROW_DUR = 0.56;
 const WEAPON_DEFS = [
   {
-    id: 'ar', name: '突击步枪', typeLabel: '全自动 · 5.56', auto: true,
+    id: 'ar', get name() { return t('weapon.ar.name'); }, get typeLabel() { return t('weapon.ar.type'); }, auto: true,
     rpm: 620, damage: 26, headMult: 2.2, falloffStart: 28, falloffEnd: 70, falloffMin: 0.55,
     spreadHip: 1.35, spreadAds: 0.22, spreadMove: 0.7, bloomPerShot: 0.32, bloomMax: 2.2, bloomDecay: 5.5,
     recoilPitch: 0.62, recoilYaw: 0.24, recoilKickPos: 0.045, recoilKickRot: 0.055,
@@ -3431,7 +3929,7 @@ const WEAPON_DEFS = [
     pellets: 1, sight: 'reddot', adsFov: 48, adsZ: -0.2, noise: 46, flashScale: 0.36,
   },
   {
-    id: 'smg', name: '冲锋枪', typeLabel: '全自动 · 9mm', auto: true,
+    id: 'smg', get name() { return t('weapon.smg.name'); }, get typeLabel() { return t('weapon.smg.type'); }, auto: true,
     rpm: 920, damage: 17, headMult: 1.9, falloffStart: 18, falloffEnd: 45, falloffMin: 0.45,
     spreadHip: 1.05, spreadAds: 0.3, spreadMove: 0.45, bloomPerShot: 0.2, bloomMax: 1.9, bloomDecay: 6.0,
     recoilPitch: 0.42, recoilYaw: 0.26, recoilKickPos: 0.035, recoilKickRot: 0.045,
@@ -3439,7 +3937,7 @@ const WEAPON_DEFS = [
     pellets: 1, sight: 'holo', adsFov: 56, adsZ: -0.18, noise: 40, flashScale: 0.3,
   },
   {
-    id: 'shotgun', name: '泵动霰弹枪', typeLabel: '泵动 · 12 号霰弹', auto: false, pump: true, shellReload: true,
+    id: 'shotgun', get name() { return t('weapon.shotgun.name'); }, get typeLabel() { return t('weapon.shotgun.type'); }, auto: false, pump: true, shellReload: true,
     rpm: 70, damage: 13, headMult: 1.5, falloffStart: 10, falloffEnd: 32, falloffMin: 0.22,
     spreadHip: 4.2, spreadAds: 2.8, spreadMove: 0.6, bloomPerShot: 0.8, bloomMax: 2.5, bloomDecay: 4.0,
     recoilPitch: 1.9, recoilYaw: 0.5, recoilKickPos: 0.075, recoilKickRot: 0.09,
@@ -3447,7 +3945,7 @@ const WEAPON_DEFS = [
     pellets: 9, sight: 'bead', adsFov: 58, adsZ: -0.24, noise: 60, flashScale: 0.58,
   },
   {
-    id: 'dmr', name: '精确射手步枪', typeLabel: '半自动 · 7.62', auto: false, scope: true,
+    id: 'dmr', get name() { return t('weapon.dmr.name'); }, get typeLabel() { return t('weapon.dmr.type'); }, auto: false, scope: true,
     rpm: 210, damage: 68, headMult: 2.6, falloffStart: 55, falloffEnd: 120, falloffMin: 0.7,
     spreadHip: 2.2, spreadAds: 0.04, spreadMove: 1.0, bloomPerShot: 0.55, bloomMax: 1.6, bloomDecay: 4.5,
     recoilPitch: 1.25, recoilYaw: 0.3, recoilKickPos: 0.065, recoilKickRot: 0.075,
@@ -4359,19 +4857,19 @@ function findCoverPoint(ex, ez, px, pz) {
 /* ---------------- 敌人类型与模型 ---------------- */
 const ENEMY_TYPES = {
   rifleman: {
-    name: '步枪兵', hp: 100, speed: 3.1, sprintSpeed: 4.9, acc: 0.4,
+    get name() { return t('enemy.rifleman.name'); }, hp: 100, speed: 3.1, sprintSpeed: 4.9, acc: 0.4,
     burstMin: 3, burstMax: 5, burstInterval: 0.115, burstCooldown: [1.1, 2.0], damage: 9,
     preferMin: 10, preferMax: 20, react: 0.55, fov: 0.32, score: 100,
     grenade: true, melee: false, scale: 1.0, gunSound: 'ar', cloth: 0x565c44, vest: 0x30342a, helmet: 0x363b31,
   },
   rusher: {
-    name: '突击手', hp: 78, speed: 4.7, sprintSpeed: 6.9, acc: 0.32,
+    get name() { return t('enemy.rusher.name'); }, hp: 78, speed: 4.7, sprintSpeed: 6.9, acc: 0.32,
     burstMin: 4, burstMax: 7, burstInterval: 0.085, burstCooldown: [0.8, 1.5], damage: 7,
     preferMin: 2.5, preferMax: 6, react: 0.32, fov: 0.38, score: 80,
     grenade: false, melee: true, scale: 0.96, gunSound: 'smg', cloth: 0x5a2c28, vest: 0x2a1d1b, helmet: 0x231a18,
   },
   heavy: {
-    name: '重装兵', hp: 290, speed: 2.2, sprintSpeed: 2.9, acc: 0.4,
+    get name() { return t('enemy.heavy.name'); }, hp: 290, speed: 2.2, sprintSpeed: 2.9, acc: 0.4,
     burstMin: 9, burstMax: 14, burstInterval: 0.1, burstCooldown: [1.6, 2.6], damage: 8,
     preferMin: 8, preferMax: 15, react: 0.7, fov: 0.32, score: 200,
     grenade: true, melee: false, scale: 1.16, heavy: true, gunSound: 'ar', cloth: 0x2c3038, vest: 0x1b1e23, helmet: 0x1f2228,
@@ -5749,25 +6247,25 @@ function addScoreForKill(enemy, info = {}) {
   enemy.scoreGiven = true;
   const cfg = enemy.cfg;
   let pts = cfg.score;
-  let label = '击杀 ' + cfg.name;
-  if (info.head) { pts += Math.round(cfg.score * 0.5); label = '爆头击杀 ' + cfg.name; }
+  let label = t('score.kill', { name: cfg.name });
+  if (info.head) { pts += Math.round(cfg.score * 0.5); label = t('score.headshotKill', { name: cfg.name }); }
   if (info.explosive) {
     pts += Math.round(cfg.score * 0.3);
-    label = (info.head ? '爆头' : '') + '爆炸击杀 ' + cfg.name;
+    label = t('score.explosiveKill', { head: info.head ? t('score.headshotPrefix') : '', name: cfg.name });
   }
   // 多杀判定（2.6 秒内连续击杀）
   if (gameTime - game.lastKillTime < 2.6) game.multiKill++; else game.multiKill = 1;
   game.lastKillTime = gameTime;
   let multiLabel = '';
-  if (game.multiKill === 2) { pts += 150; multiLabel = '双杀'; }
-  else if (game.multiKill === 3) { pts += 300; multiLabel = '三杀'; }
-  else if (game.multiKill >= 4) { pts += 500; multiLabel = game.multiKill === 4 ? '四杀' : '狂暴连杀'; }
+  if (game.multiKill === 2) { pts += 150; multiLabel = t('score.multi2'); }
+  else if (game.multiKill === 3) { pts += 300; multiLabel = t('score.multi3'); }
+  else if (game.multiKill >= 4) { pts += 500; multiLabel = game.multiKill === 4 ? t('score.multi4') : t('score.multiRampage'); }
   game.score += pts;
   game.kills++;
   game.waveKilled++;
   addScorePopup(pts, label, !!info.head);
   addKillFeed(label + (multiLabel ? ' · ' + multiLabel : ''), info.head, info.explosive);
-  if (multiLabel) showStreakBanner(multiLabel, '+' + pts + ' 分');
+  if (multiLabel) showStreakBanner(multiLabel, t('score.points', { pts }));
   // 玩家连杀里程碑（每条命一次）
   player.killStreak++;
   const ks = player.killStreak;
@@ -5775,27 +6273,27 @@ function addScoreForKill(enemy, info = {}) {
     player.streak3 = true;
     refillReserveAmmo();
     game.score += 100;
-    showStreakBanner('三连杀', '备弹已补满 · +100');
+    showStreakBanner(t('score.streak3.title'), t('score.streak3.sub'));
     audio.sfxStreak();
   } else if (ks === 5 && !player.streak5) {
     player.streak5 = true;
     player.health = player.maxHealth;
     player.grenades = Math.min(player.maxGrenades, player.grenades + 2);
     game.score += 200;
-    showStreakBanner('五连杀', '生命回满 · 手雷 +2 · +200');
+    showStreakBanner(t('score.streak5.title'), t('score.streak5.sub'));
     audio.sfxStreak();
     updateWeaponHUD();
   } else if (ks === 7 && !player.streak7) {
     player.streak7 = true;
     game.score += 300;
     callArtillery();
-    showStreakBanner('七连杀', '炮击支援已呼叫 · +300');
+    showStreakBanner(t('score.streak7.title'), t('score.streak7.sub'));
     audio.sfxStreak();
   } else if (ks === 10 && !player.streak10) {
     player.streak10 = true;
     refillAllAmmo();
     game.score += 500;
-    showStreakBanner('十连杀', '全部武器弹药补满 · +500');
+    showStreakBanner(t('score.streak10.title'), t('score.streak10.sub'));
     audio.sfxStreak();
   }
 }
@@ -5870,9 +6368,9 @@ function startWave(n) {
     player.grenades = Math.min(player.maxGrenades, player.grenades + 1);
     updateWeaponHUD();
   }
-  const sub = n === 1 ? '敌人数量 ' + types.length + ' · 守住阵地'
-    : (n === 3 ? '重装兵出现 · 瞄准头部' : '敌人数量 ' + types.length + ' · 强度提升');
-  showWaveBanner('第 ' + n + ' 波', sub);
+  const sub = n === 1 ? t('wave.sub1', { n: types.length })
+    : (n === 3 ? t('wave.sub3') : t('wave.subN', { n: types.length }));
+  showWaveBanner(t('wave.banner', { n }), sub);
   audio.sfxWaveStart();
   // 清理上一波残留的尸体，避免场景中堆积
   for (const e of enemies) {
@@ -5912,8 +6410,8 @@ function updateWaves(dt) {
       player.grenades = Math.min(player.maxGrenades, player.grenades + 2);
       for (const w of weapons) w.reserve = Math.max(w.reserve, Math.min(w.def.reserveMax, Math.ceil(w.def.reserveMax * 0.75)));
       updateWeaponHUD();
-      showWaveBanner('第 ' + game.wave + ' 波已肃清', '补给已投放 · 奖励 +' + bonus);
-      showStreakBanner('波次肃清', '生命 +45 · 手雷 +2 · 备弹补给');
+      showWaveBanner(t('wave.clearedTitle', { n: game.wave }), t('wave.clearedSub', { bonus }));
+      showStreakBanner(t('wave.clearedStreakTitle'), t('wave.clearedStreakSub'));
       audio.sfxStreak();
     }
   } else if (game.waveState === 'cleared') {
@@ -6503,7 +7001,7 @@ function updateHUD(dt) {
   else healthDelayVal = Math.max(hp, healthDelayVal - dt * 26);
   if (_hudEls.healthDelay) _hudEls.healthDelay.style.width = clamp01(healthDelayVal / player.maxHealth) * 100 + '%';
   if (_hudEls.grenadeTag) {
-    _hudEls.grenadeTag.textContent = '手雷 × ' + player.grenades;
+    _hudEls.grenadeTag.textContent = t('hud.grenadeCount', { n: player.grenades });
     _hudEls.grenadeTag.style.color = player.grenades <= 0 ? '#ff6a5a' : '';
   }
   // 右上统计
@@ -6515,21 +7013,22 @@ function updateHUD(dt) {
     let alive = 0;
     for (const e of enemies) if (!e.dead && !e.removing) alive++;
     if (game.waveState === 'active') {
-      _hudEls.objSub.textContent = '存活敌人：' + (alive + game.spawnQueue.length) + ' / ' + game.waveTotal + (game.spawnQueue.length ? '（增援 ' + game.spawnQueue.length + '）' : '');
+      _hudEls.objSub.textContent = t('hud.enemiesCount', { alive: alive + game.spawnQueue.length, total: game.waveTotal })
+        + (game.spawnQueue.length ? t('hud.enemiesReinforce', { n: game.spawnQueue.length }) : '');
     } else if (game.waveState === 'cleared') {
-      _hudEls.objSub.textContent = '区域已肃清 · 下一波即将到来…';
+      _hudEls.objSub.textContent = t('hud.areaClear');
     } else {
-      _hudEls.objSub.textContent = '准备迎战…';
+      _hudEls.objSub.textContent = t('hud.getReady');
     }
   }
   if (_hudEls.streakInfo) {
     if (player.killStreak >= 2 && !dead) {
       let next = '';
-      if (player.killStreak < 3) next = ' · 距备弹补给 ' + (3 - player.killStreak);
-      else if (player.killStreak < 5) next = ' · 距回满生命 ' + (5 - player.killStreak);
-      else if (player.killStreak < 7) next = ' · 距炮击支援 ' + (7 - player.killStreak);
-      else if (player.killStreak < 10) next = ' · 距全弹补给 ' + (10 - player.killStreak);
-      _hudEls.streakInfo.textContent = '连杀 ×' + player.killStreak + next;
+      if (player.killStreak < 3) next = t('hud.toAmmo', { n: 3 - player.killStreak });
+      else if (player.killStreak < 5) next = t('hud.toHeal', { n: 5 - player.killStreak });
+      else if (player.killStreak < 7) next = t('hud.toArtillery', { n: 7 - player.killStreak });
+      else if (player.killStreak < 10) next = t('hud.toFullAmmo', { n: 10 - player.killStreak });
+      _hudEls.streakInfo.textContent = t('hud.streak', { n: player.killStreak }) + next;
     } else _hudEls.streakInfo.textContent = '';
   }
   // 准星（动态扩散 / 开镜隐藏）
@@ -6585,9 +7084,10 @@ function updateHUD(dt) {
   if (_hudEls.reloadHint) {
     let hint = '';
     if (!dead) {
-      if (reloading) hint = def.shellReload ? '装填霰弹中…（开火可打断）' : '换弹中…';
-      else if (w.mag === 0) hint = w.reserve > 0 ? (touchMode ? '点击「换弹」按钮' : '按 R 换弹') : '弹药耗尽 · 切换武器';
-      else if (w.mag <= Math.floor(def.magSize * 0.25) && w.reserve > 0 && !switching) hint = touchMode ? '点击「换弹」按钮' : '按 R 换弹';
+      const reloadTip = touchMode ? t('hud.reloadTouch') : t('hud.reloadKey');
+      if (reloading) hint = def.shellReload ? t('hud.reloadingShell') : t('hud.reloading');
+      else if (w.mag === 0) hint = w.reserve > 0 ? reloadTip : t('hud.noAmmo');
+      else if (w.mag <= Math.floor(def.magSize * 0.25) && w.reserve > 0 && !switching) hint = reloadTip;
     }
     _hudEls.reloadHint.style.opacity = hint ? '1' : '0';
     if (hint) _hudEls.reloadHint.textContent = hint;
@@ -6602,18 +7102,18 @@ function updateHUD(dt) {
     }
     if (near && nd < 9.5 && !dead) {
       _hudEls.grenadeWarn.classList.add('show');
-      _hudEls.grenadeWarn.textContent = '⚠ 手雷来袭！ ' + nd.toFixed(0) + 'm · ' + Math.max(0, near.fuse).toFixed(1) + 's';
+      _hudEls.grenadeWarn.textContent = t('hud.grenadeIncoming', { d: nd.toFixed(0), t: Math.max(0, near.fuse).toFixed(1) });
     } else _hudEls.grenadeWarn.classList.remove('show');
   }
   // 无敌提示
   if (_hudEls.invulnTag) {
     const show = player.invuln > 0 && !dead;
     _hudEls.invulnTag.style.opacity = show ? Math.min(1, player.invuln * 1.5).toFixed(2) : '0';
-    if (show) _hudEls.invulnTag.textContent = '重新部署 · 短暂无敌 ' + player.invuln.toFixed(1) + 's';
+    if (show) _hudEls.invulnTag.textContent = t('hud.invuln', { t: player.invuln.toFixed(1) });
   }
   // 死亡倒计时
   if (dead && _hudEls.respawnTimer) {
-    _hudEls.respawnTimer.textContent = Math.max(0, player.respawnT).toFixed(1) + ' 秒后自动重生';
+    _hudEls.respawnTimer.textContent = t('hud.respawnIn', { t: Math.max(0, player.respawnT).toFixed(1) });
   }
 }
 
@@ -6786,10 +7286,10 @@ function initInput() {
     mouse.left = false; mouse.right = false;
   });
   document.addEventListener('fullscreenchange', () => {
-    const label = document.fullscreenElement ? '退出全屏' : '进入全屏';
+    const key = document.fullscreenElement ? 'btn.exitFullscreen' : 'btn.fullscreen';
     const a = $('btnFsMenu'), b = $('btnFsPause');
-    if (a) a.textContent = label;
-    if (b) b.textContent = label;
+    if (a) { a.dataset.i18n = key; a.textContent = t(key); }
+    if (b) { b.dataset.i18n = key; b.textContent = t(key); }
   });
   // 菜单按钮
   const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
@@ -6861,7 +7361,9 @@ function applyTouchMode() {
     b.classList.toggle('active', b.dataset.touch === touchPref);
   });
   document.querySelectorAll('[data-role="sens-label"]').forEach((s) => {
-    s.textContent = on ? '视角灵敏度' : '鼠标灵敏度';
+    const key = on ? 'settings.sensTouch' : 'settings.sensMouse';
+    s.dataset.i18n = key;
+    s.textContent = t(key);
   });
   // iOS Safari 等不支持全屏 API 的环境隐藏“进入全屏”按钮
   const root = document.documentElement;
@@ -7181,54 +7683,57 @@ function updateGameplay(dt) {
 
 async function init() {
   try {
-    setLoading(4, '正在初始化渲染器…');
+    initI18n();
+    setLoading(4, t('loading.renderer'));
     initRenderer();
     await tick();
-    setLoading(9, '正在生成程序化 PBR 纹理…');
+    setLoading(9, t('loading.textures'));
     buildTextures();
     await tick();
-    setLoading(15, '正在生成贴花 / 招牌 / 材质…');
+    setLoading(15, t('loading.decals'));
     buildCanvasTextures();
     initMaterials();
     await tick();
-    setLoading(19, '正在生成天空与环境光照…');
+    setLoading(19, t('loading.sky'));
     initSky();
     await tick();
-    setLoading(26, '正在搭建废弃工业小镇…');
+    setLoading(26, t('loading.world'));
     buildWorld();
     await tick();
-    setLoading(44, '正在初始化粒子与贴花池…');
+    setLoading(44, t('loading.fx'));
     initParticleSystems();
     await tick();
-    setLoading(52, '正在点亮火焰与应急灯…');
+    setLoading(52, t('loading.lights'));
     initFireLights();
     await tick();
-    setLoading(60, '正在装配武器与第一人称视图模型…');
+    setLoading(60, t('loading.weapons'));
     initWeapons();
     await tick();
-    setLoading(70, '正在部署敌人模型与寻路网格…');
+    setLoading(70, t('loading.enemies'));
     initEnemyMaterials();
     buildNavGrid();
     await tick();
-    setLoading(80, '正在构建后期处理链…');
+    setLoading(80, t('loading.post'));
     initPost();
     await tick();
-    setLoading(88, '正在预编译着色器…');
+    setLoading(88, t('loading.shaders'));
     // 预热：预编译场景与武器场景的着色器，避免首次进入游戏时卡顿
     try {
       renderer.compile(scene, camera);
       if (weaponScene) renderer.compile(weaponScene, weaponCamera);
     } catch (err) { console.warn('着色器预编译警告', err); }
     await tick();
-    setLoading(94, '正在准备界面与音频…');
+    setLoading(94, t('loading.ui'));
     initHUD();
+    // 切换语言后刷新动态 HUD 文案
+    onLangChange(() => { updateWeaponHUD(); });
     if (touchMode) setQuality('low');
     window.addEventListener('resize', onWindowResize);
     initParticleSystemsWarmup();
     setupMenuCamera();
     renderFrame(0.016);
     await tick();
-    setLoading(100, '准备就绪');
+    setLoading(100, t('loading.ready'));
     await new Promise((r) => setTimeout(r, 320));
     // 隐藏加载界面，进入主菜单
     const ld = $('loading');
@@ -7245,7 +7750,7 @@ async function init() {
   } catch (err) {
     console.error('初始化失败', err);
     const txt = $('loadingText');
-    if (txt) txt.textContent = '初始化失败：' + (err && err.message ? err.message : err);
+    if (txt) txt.textContent = t('loading.failed') + (err && err.message ? err.message : err);
   }
 }
 
@@ -7279,6 +7784,8 @@ window.__ashen = {
   get quality() { return quality; },
   get fps() { return _fpsValue; },
   get touchMode() { return touchMode; },
+  get lang() { return lang; },
+  setLangPref, getLang, getLangPref, t,
   mouse, keys,
   tick: (dt = 1 / 60) => { if (gameState === 'playing') updateGameplay(dt); },
   renderOnce: () => { if (gameState === 'menu') { updateMenuCamera(0.016); updateEffects(0.016); } renderFrame(0.016); },

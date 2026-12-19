@@ -1,6 +1,7 @@
 // 主入口：初始化流程（纹理 → 场景 → 特效 → 武器 → 敌人 → 后期 → HUD）、主循环、调试接口
 import * as THREE from 'three';
 import { $, clamp, tick } from './core/utils.js';
+import { initI18n, t, onLangChange } from './core/i18n.js';
 import { renderer, scene, camera, weaponScene, weaponCamera, gameTime, advanceGameTime, updaters } from './core/state.js';
 import { gameState, quality, setGameState } from './core/appState.js';
 import { mouse, keys, touchMode } from './core/inputState.js';
@@ -26,7 +27,7 @@ import { grenades, spawnPlayerGrenade, updateGrenades } from './gameplay/grenade
 import { explode, damageBarrel, updateDelayedCalls } from './gameplay/explosion.js';
 import { addScoreForKill, callArtillery } from './gameplay/scoring.js';
 import { startWave, updateWaves, resetGameState } from './gameplay/waves.js';
-import { cacheHudEls, updateHUD, showHitmarker, _fpsValue } from './ui/hud.js';
+import { cacheHudEls, updateHUD, updateWeaponHUD, showHitmarker, _fpsValue } from './ui/hud.js';
 import { startGame, pauseGame, resumeGame, restartGame } from './ui/menus.js';
 import { initInput } from './ui/input.js';
 import { syncSettingsUI } from './ui/settings.js';
@@ -112,49 +113,52 @@ function updateGameplay(dt) {
 
 async function init() {
   try {
-    setLoading(4, '正在初始化渲染器…');
+    initI18n();
+    setLoading(4, t('loading.renderer'));
     initRenderer();
     await tick();
-    setLoading(9, '正在生成程序化 PBR 纹理…');
+    setLoading(9, t('loading.textures'));
     buildTextures();
     await tick();
-    setLoading(15, '正在生成贴花 / 招牌 / 材质…');
+    setLoading(15, t('loading.decals'));
     buildCanvasTextures();
     initMaterials();
     await tick();
-    setLoading(19, '正在生成天空与环境光照…');
+    setLoading(19, t('loading.sky'));
     initSky();
     await tick();
-    setLoading(26, '正在搭建废弃工业小镇…');
+    setLoading(26, t('loading.world'));
     buildWorld();
     await tick();
-    setLoading(44, '正在初始化粒子与贴花池…');
+    setLoading(44, t('loading.fx'));
     initParticleSystems();
     await tick();
-    setLoading(52, '正在点亮火焰与应急灯…');
+    setLoading(52, t('loading.lights'));
     initFireLights();
     await tick();
-    setLoading(60, '正在装配武器与第一人称视图模型…');
+    setLoading(60, t('loading.weapons'));
     initWeapons();
     await tick();
-    setLoading(70, '正在部署敌人模型与寻路网格…');
+    setLoading(70, t('loading.enemies'));
     initEnemyMaterials();
     buildNavGrid();
     await tick();
-    setLoading(80, '正在构建后期处理链…');
+    setLoading(80, t('loading.post'));
     initPost();
     await tick();
-    setLoading(88, '正在预编译着色器…');
+    setLoading(88, t('loading.shaders'));
     // 预热：预编译场景与武器场景的着色器，避免首次进入游戏时卡顿
     try {
       renderer.compile(scene, camera);
       if (weaponScene) renderer.compile(weaponScene, weaponCamera);
     } catch (err) { console.warn('着色器预编译警告', err); }
     await tick();
-    setLoading(94, '正在准备界面与音频…');
+    setLoading(94, t('loading.ui'));
     initHUD();
     initTouchControls();
     initPWA();
+    // 切换语言后刷新动态 HUD 文案
+    onLangChange(() => { updateWeaponHUD(); });
     // 触屏设备默认使用“低”画质以保证帧率，可在菜单中随时切换
     if (touchMode) setQuality('low');
     window.addEventListener('resize', onWindowResize);
@@ -162,7 +166,7 @@ async function init() {
     setupMenuCamera();
     renderFrame(0.016);
     await tick();
-    setLoading(100, '准备就绪');
+    setLoading(100, t('loading.ready'));
     await new Promise((r) => setTimeout(r, 320));
     // 隐藏加载界面，进入主菜单
     const ld = $('loading');
@@ -179,7 +183,7 @@ async function init() {
   } catch (err) {
     console.error('初始化失败', err);
     const txt = $('loadingText');
-    if (txt) txt.textContent = '初始化失败：' + (err && err.message ? err.message : err);
+    if (txt) txt.textContent = t('loading.failed') + (err && err.message ? err.message : err);
   }
 }
 

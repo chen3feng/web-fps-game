@@ -192,6 +192,17 @@
   - 把所有 `input[data-role="sens"]` 滑条同步为当前灵敏度；
   - 把所有 `[data-role="sensVal"]` 文本更新为两位小数。
 
+### 多语言（`core/i18n.js`）
+
+- 语言偏好保存在 `localStorage` 的 `ashen_lang`（`'auto' | 'zh' | 'en'`），默认 `'auto'`：
+  通过 `navigator.languages` 检测系统语言，`zh*` 使用中文，`en*` 使用英语，其他语言回退英语；
+- `initI18n()` 在 `main.js` 初始化最开始调用，绑定 `[data-role="lang"] .qbtn` 语言按钮并调用 `applyI18n()`；
+- `applyI18n()` 翻译所有带 `data-i18n`（纯文本）或 `data-i18n-html`（富文本）属性的元素，
+  同步 `<html lang>`、`document.title`、apple-touch-icon 标题与语言按钮高亮，并触发 `onLangChange` 回调；
+- 动态文案统一通过 `t(key, params)` 获取（支持 `{name}` 占位符），武器名 / 敌人名使用 getter 延迟取词；
+- `setLangPref(pref)` 切换语言并立即刷新界面（无需重启）；`onLangChange(fn)` 用于刷新武器 HUD 等动态内容；
+- 新增语言：在 `STRINGS` 中加入对应语言表、在 `detectSystemLang()` 中识别语言代码，并在页面语言按钮中增加选项。
+
 ## 7. 菜单流程（`ui/menus.js`）
 
 | 函数 | 状态变化与动作 |

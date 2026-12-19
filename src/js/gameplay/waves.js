@@ -1,5 +1,6 @@
 // 波次系统：敌人生成队列、兵种配置升级、波次清空奖励、整局重置
 import { rand, shuffle } from '../core/utils.js';
+import { t } from '../core/i18n.js';
 import { PLAYER_RADIUS } from '../core/config.js';
 import { scene, gameTime, delayedCalls } from '../core/state.js';
 import { circleFree, segmentBlocked } from '../world/collision.js';
@@ -56,9 +57,9 @@ function startWave(n) {
     player.grenades = Math.min(player.maxGrenades, player.grenades + 1);
     updateWeaponHUD();
   }
-  const sub = n === 1 ? '敌人数量 ' + types.length + ' · 守住阵地'
-    : (n === 3 ? '重装兵出现 · 瞄准头部' : '敌人数量 ' + types.length + ' · 强度提升');
-  showWaveBanner('第 ' + n + ' 波', sub);
+  const sub = n === 1 ? t('wave.sub1', { n: types.length })
+    : (n === 3 ? t('wave.sub3') : t('wave.subN', { n: types.length }));
+  showWaveBanner(t('wave.banner', { n }), sub);
   audio.sfxWaveStart();
   // 清理上一波残留的尸体，避免场景中堆积
   for (const e of enemies) {
@@ -98,8 +99,8 @@ function updateWaves(dt) {
       player.grenades = Math.min(player.maxGrenades, player.grenades + 2);
       for (const w of weapons) w.reserve = Math.max(w.reserve, Math.min(w.def.reserveMax, Math.ceil(w.def.reserveMax * 0.75)));
       updateWeaponHUD();
-      showWaveBanner('第 ' + game.wave + ' 波已肃清', '补给已投放 · 奖励 +' + bonus);
-      showStreakBanner('波次肃清', '生命 +45 · 手雷 +2 · 备弹补给');
+      showWaveBanner(t('wave.clearedTitle', { n: game.wave }), t('wave.clearedSub', { bonus }));
+      showStreakBanner(t('wave.clearedStreakTitle'), t('wave.clearedStreakSub'));
       audio.sfxStreak();
     }
   } else if (game.waveState === 'cleared') {

@@ -5,7 +5,7 @@
  *   - jsDelivr 上的 Three.js 模块：缓存优先（版本固定为 0.170.0，首次加载后离线可用）
  * 发布新版本时修改 VERSION 即可清理旧缓存。
  */
-const VERSION = 'ashen-v1';
+const VERSION = 'ashen-v2';
 const CACHE = 'ashen-cache-' + VERSION;
 
 const PRECACHE = [
@@ -26,6 +26,7 @@ const PRECACHE = [
   './src/js/materials.js',
   './src/js/core/appState.js',
   './src/js/core/config.js',
+  './src/js/core/i18n.js',
   './src/js/core/inputState.js',
   './src/js/core/noise.js',
   './src/js/core/rng.js',

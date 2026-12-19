@@ -31,6 +31,7 @@ src/
     ├── materials.js        共享材质库（M / pbrMat / initMaterials）
     ├── core/
     │   ├── config.js       全局常量（地图尺寸、重力、视场角等）
+    │   ├── i18n.js         国际化（中英文文案表、系统语言检测、语言切换）
     │   ├── utils.js        数学与工具函数（clamp、lerp、damp、rand…）
     │   ├── rng.js          可复现随机数（mulberry32 / 世界生成随机）
     │   ├── noise.js        值噪声 / fbm / 山脊噪声

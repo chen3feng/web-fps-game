@@ -1,5 +1,6 @@
 // HUD 更新：血条/弹药/准星/命中标记/击杀播报/飘分/波次横幅/受伤方向/死亡界面
 import { $, PI, clamp, clamp01, lerp, rand } from '../core/utils.js';
+import { t } from '../core/i18n.js';
 import { gameState } from '../core/appState.js';
 import { keys, mouse, touchMode } from '../core/inputState.js';
 import { player, dead } from '../gameplay/player.js';
@@ -140,7 +141,7 @@ function updateHUD(dt) {
   else healthDelayVal = Math.max(hp, healthDelayVal - dt * 26);
   if (_hudEls.healthDelay) _hudEls.healthDelay.style.width = clamp01(healthDelayVal / player.maxHealth) * 100 + '%';
   if (_hudEls.grenadeTag) {
-    _hudEls.grenadeTag.textContent = '手雷 × ' + player.grenades;
+    _hudEls.grenadeTag.textContent = t('hud.grenadeCount', { n: player.grenades });
     _hudEls.grenadeTag.style.color = player.grenades <= 0 ? '#ff6a5a' : '';
   }
   // 右上统计
@@ -152,21 +153,22 @@ function updateHUD(dt) {
     let alive = 0;
     for (const e of enemies) if (!e.dead && !e.removing) alive++;
     if (game.waveState === 'active') {
-      _hudEls.objSub.textContent = '存活敌人：' + (alive + game.spawnQueue.length) + ' / ' + game.waveTotal + (game.spawnQueue.length ? '（增援 ' + game.spawnQueue.length + '）' : '');
+      _hudEls.objSub.textContent = t('hud.enemiesCount', { alive: alive + game.spawnQueue.length, total: game.waveTotal })
+        + (game.spawnQueue.length ? t('hud.enemiesReinforce', { n: game.spawnQueue.length }) : '');
     } else if (game.waveState === 'cleared') {
-      _hudEls.objSub.textContent = '区域已肃清 · 下一波即将到来…';
+      _hudEls.objSub.textContent = t('hud.areaClear');
     } else {
-      _hudEls.objSub.textContent = '准备迎战…';
+      _hudEls.objSub.textContent = t('hud.getReady');
     }
   }
   if (_hudEls.streakInfo) {
     if (player.killStreak >= 2 && !dead) {
       let next = '';
-      if (player.killStreak < 3) next = ' · 距备弹补给 ' + (3 - player.killStreak);
-      else if (player.killStreak < 5) next = ' · 距回满生命 ' + (5 - player.killStreak);
-      else if (player.killStreak < 7) next = ' · 距炮击支援 ' + (7 - player.killStreak);
-      else if (player.killStreak < 10) next = ' · 距全弹补给 ' + (10 - player.killStreak);
-      _hudEls.streakInfo.textContent = '连杀 ×' + player.killStreak + next;
+      if (player.killStreak < 3) next = t('hud.toAmmo', { n: 3 - player.killStreak });
+      else if (player.killStreak < 5) next = t('hud.toHeal', { n: 5 - player.killStreak });
+      else if (player.killStreak < 7) next = t('hud.toArtillery', { n: 7 - player.killStreak });
+      else if (player.killStreak < 10) next = t('hud.toFullAmmo', { n: 10 - player.killStreak });
+      _hudEls.streakInfo.textContent = t('hud.streak', { n: player.killStreak }) + next;
     } else _hudEls.streakInfo.textContent = '';
   }
   // 准星（动态扩散 / 开镜隐藏）
@@ -222,9 +224,9 @@ function updateHUD(dt) {
   if (_hudEls.reloadHint) {
     let hint = '';
     if (!dead) {
-      const reloadTip = touchMode ? '点击「换弹」按钮' : '按 R 换弹';
-      if (reloading) hint = def.shellReload ? '装填霰弹中…（开火可打断）' : '换弹中…';
-      else if (w.mag === 0) hint = w.reserve > 0 ? reloadTip : '弹药耗尽 · 切换武器';
+      const reloadTip = touchMode ? t('hud.reloadTouch') : t('hud.reloadKey');
+      if (reloading) hint = def.shellReload ? t('hud.reloadingShell') : t('hud.reloading');
+      else if (w.mag === 0) hint = w.reserve > 0 ? reloadTip : t('hud.noAmmo');
       else if (w.mag <= Math.floor(def.magSize * 0.25) && w.reserve > 0 && !switching) hint = reloadTip;
     }
     _hudEls.reloadHint.style.opacity = hint ? '1' : '0';
@@ -240,18 +242,18 @@ function updateHUD(dt) {
     }
     if (near && nd < 9.5 && !dead) {
       _hudEls.grenadeWarn.classList.add('show');
-      _hudEls.grenadeWarn.textContent = '⚠ 手雷来袭！ ' + nd.toFixed(0) + 'm · ' + Math.max(0, near.fuse).toFixed(1) + 's';
+      _hudEls.grenadeWarn.textContent = t('hud.grenadeIncoming', { d: nd.toFixed(0), t: Math.max(0, near.fuse).toFixed(1) });
     } else _hudEls.grenadeWarn.classList.remove('show');
   }
   // 无敌提示
   if (_hudEls.invulnTag) {
     const show = player.invuln > 0 && !dead;
     _hudEls.invulnTag.style.opacity = show ? Math.min(1, player.invuln * 1.5).toFixed(2) : '0';
-    if (show) _hudEls.invulnTag.textContent = '重新部署 · 短暂无敌 ' + player.invuln.toFixed(1) + 's';
+    if (show) _hudEls.invulnTag.textContent = t('hud.invuln', { t: player.invuln.toFixed(1) });
   }
   // 死亡倒计时
   if (dead && _hudEls.respawnTimer) {
-    _hudEls.respawnTimer.textContent = Math.max(0, player.respawnT).toFixed(1) + ' 秒后自动重生';
+    _hudEls.respawnTimer.textContent = t('hud.respawnIn', { t: Math.max(0, player.respawnT).toFixed(1) });
   }
 }
 
