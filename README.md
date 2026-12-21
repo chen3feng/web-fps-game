@@ -1,6 +1,6 @@
 # 灰烬镇 · ASHEN TOWN
 
-[![在线试玩](https://img.shields.io/badge/在线试玩-点击进入-orange)](https://blog.chen3feng.top/web-fps-game/src/)
+[![在线试玩](https://img.shields.io/badge/在线试玩-点击进入-orange)](https://blog.chen3feng.top/ashen-town/src/)
 
 > 一个基于 Three.js（WebGL2）的第一人称生存射击游戏，**纯学习项目**。  
 > 所有模型、贴图、音效均在运行时由代码程序化生成，不使用任何外部资源文件。
@@ -18,10 +18,10 @@
 
 ## 在线试玩
 
-- **模块化版本（推荐，支持手机触屏）**：<https://blog.chen3feng.top/web-fps-game/src/>
-- 单文件版本（支持手机触屏，也可直接打开本地文件）：<https://blog.chen3feng.top/web-fps-game/>
+- **模块化版本（推荐，支持手机触屏）**：<https://blog.chen3feng.top/ashen-town/src/>
+- 单文件版本（支持手机触屏，也可直接打开本地文件）：<https://blog.chen3feng.top/ashen-town/>
 
-> 由 GitHub Pages 托管；`https://chen3feng.github.io/web-fps-game/` 会跳转到上面的自定义域名地址。
+> 由 GitHub Pages 托管；`https://chen3feng.github.io/ashen-town/` 会跳转到上面的自定义域名地址。
 > 推荐使用 Chrome / Edge，需要联网加载 CDN 上的 Three.js。手机 / 平板请横屏打开，
 > 会自动显示虚拟摇杆与触屏按钮，默认使用“低”画质（可在菜单中调整），详见下方“触屏操作”。
 > 两个版本均支持安装为 PWA 应用，详见下方“安装为应用（PWA）”。
