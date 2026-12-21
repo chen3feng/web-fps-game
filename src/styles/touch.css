@@ -9,6 +9,11 @@
   body.touch-mode .desktop-keys { display: none; }
   body.touch-mode .touch-keys { display: grid; }
   body.touch-mode .touch-tip { display: block; color: #b08968; }
+  /* 菜单中的手柄说明：检测到手柄时显示 */
+  .pad-keys { display: none; margin-top: 12px; }
+  .pad-tip { display: none; }
+  body.gamepad-connected .pad-keys { display: grid; }
+  body.gamepad-connected .pad-tip { display: block; color: #8fb8d8; }
   body.touch-mode .menu-box { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   body.touch-mode #loading .ld-title { font-size: 34px; letter-spacing: 10px; }
 

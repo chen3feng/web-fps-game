@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { PI, DEG, clamp, clamp01, lerp, smoothstep, damp, rand } from '../core/utils.js';
 import { BASE_FOV, THROW_DUR } from '../core/config.js';
 import { camera, weaponScene, weaponCamera, setWeaponScene, gameTime } from '../core/state.js';
-import { mouse, lookDelta } from '../core/inputState.js';
+import { mouse, lookDelta, pad } from '../core/inputState.js';
 import { CTEX } from '../textures/canvas.js';
 import { audio } from '../audio/audio.js';
 import { rayWorld } from '../world/collision.js';
@@ -290,16 +290,16 @@ function updateWeapons(dt) {
       spawnPlayerGrenade();
     }
   }
-  // 瞄准
+  // 瞄准（鼠标右键或手柄 LT）
   const canAds = !dead && !switching && throwT <= 0 && !player.sprinting && !reloading;
-  const adsTarget = (mouse.right && canAds) ? 1 : 0;
+  const adsTarget = ((mouse.right || pad.ads) && canAds) ? 1 : 0;
   adsT = damp(adsT, adsTarget, adsTarget ? 13 : 11, dt);
   if (adsT < 0.001) adsT = 0;
   // 换弹
   if (reloading) {
     if (def.shellReload) {
       // 霰弹枪可打断换弹开火
-      if (mouse.left && w.mag > 0 && fireCooldown <= 0 && !semiLatch && pumpT <= 0) {
+      if ((mouse.left || pad.fire) && w.mag > 0 && fireCooldown <= 0 && !semiLatch && pumpT <= 0) {
         reloading = false;
       } else {
         reloadT -= dt;
@@ -328,7 +328,7 @@ function updateWeapons(dt) {
       if (reloadT <= 0) { reloading = false; reloadStage = 0; }
     }
   } else if (!dead && !switching && throwT <= 0) {
-    const wantFire = mouse.left && (def.auto || !semiLatch);
+    const wantFire = (mouse.left || pad.fire) && (def.auto || !semiLatch);
     if (wantFire && fireCooldown <= 0 && pumpT <= 0) {
       if (w.mag <= 0) {
         if (!emptyClickLatch) {
@@ -341,7 +341,7 @@ function updateWeapons(dt) {
       }
     }
   }
-  if (!mouse.left) { emptyClickLatch = false; semiLatch = false; }
+  if (!mouse.left && !pad.fire) { emptyClickLatch = false; semiLatch = false; }
   // 枪口火光点光源衰减
   if (weaponLight) weaponLight.intensity = damp(weaponLight.intensity, 0, 26, dt);
   if (muzzleFlashT > 0) {

@@ -4,7 +4,7 @@ import { $, clamp, tick } from './core/utils.js';
 import { initI18n, t, onLangChange } from './core/i18n.js';
 import { renderer, scene, camera, weaponScene, weaponCamera, gameTime, advanceGameTime, updaters } from './core/state.js';
 import { gameState, quality, setGameState } from './core/appState.js';
-import { mouse, keys, touchMode } from './core/inputState.js';
+import { mouse, keys, touchMode, pad, padMove } from './core/inputState.js';
 import { buildTextures } from './textures/pbr.js';
 import { buildCanvasTextures } from './textures/canvas.js';
 import { initMaterials } from './materials.js';
@@ -32,11 +32,13 @@ import { startGame, pauseGame, resumeGame, restartGame } from './ui/menus.js';
 import { initInput } from './ui/input.js';
 import { syncSettingsUI } from './ui/settings.js';
 import { initTouchControls } from './ui/touch.js';
+import { initGamepad, updateGamepad, isGamepadConnected } from './ui/gamepad.js';
 import { initPWA } from './ui/pwa.js';
 
 function initHUD() {
   cacheHudEls();
   initInput();
+  initGamepad();
   syncSettingsUI();
 }
 
@@ -72,6 +74,7 @@ function loop() {
   if (!isFinite(dt) || dt <= 0) dt = 0.016;
   dt = Math.min(dt, 0.05); // 限制最大步长，防止切后台后物理爆炸
   if (gameState === 'loading') return;
+  updateGamepad(dt);
   if (gameState === 'menu') {
     advanceGameTime(dt);
     updateMenuCamera(dt);
@@ -217,8 +220,10 @@ window.__ashen = {
   get quality() { return quality; },
   get fps() { return _fpsValue; },
   get touchMode() { return touchMode; },
-  mouse, keys,
+  get gamepadConnected() { return isGamepadConnected(); },
+  mouse, keys, pad, padMove,
   tick: (dt = 1 / 60) => { if (gameState === 'playing') updateGameplay(dt); },
+  updateGamepad,
   renderOnce: () => { if (gameState === 'menu') { updateMenuCamera(0.016); updateEffects(0.016); } renderFrame(0.016); },
   startGame, pauseGame, resumeGame, restartGame, respawnPlayer, setQuality,
   spawnEnemy, explode, damageBarrel, notifyEnemiesNoise, addScoreForKill, callArtillery, startWave, resetGameState,

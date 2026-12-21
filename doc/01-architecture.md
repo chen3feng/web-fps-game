@@ -58,7 +58,7 @@ src/js/
 | core | `noise.js` | `hash2/vnoise/fbm/ridge/noise2D` 值噪声工具 |
 | core | `state.js` | 引擎运行时引用：`renderer/scene/camera/weaponScene/weaponCamera/gameTime/maxAniso`，以及 `noAOObjects/updaters/delayedCalls` |
 | core | `appState.js` | 应用状态：`gameState`、`quality` 及 setter |
-| core | `inputState.js` | 输入状态：`keys`、`mouse`、`lookDelta`、`pointerLocked` 及 setter |
+| core | `inputState.js` | 输入状态：`keys`、`mouse`、`lookDelta`、`pointerLocked`、`touchMove`、`padMove`、`pad` 及 setter |
 | textures | `pbr.js` | 13 套程序化 PBR 贴图（颜色/法线/粗糙度），`TEX`、`buildTextures` |
 | textures | `canvas.js` | 画布贴图：光晕、烟雾、星点、草、铁丝网、弹孔、焦痕、涂鸦、城市剪影、招牌、警示条、卷帘门、遮阳篷，`CTEX` |
 | materials | `materials.js` | 基于 `TEX/CTEX` 构建材质库 `M`，`pbrMat` 统一处理平铺与各向异性 |

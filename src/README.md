@@ -1,7 +1,7 @@
 # 灰烬镇 · ASHEN TOWN（模块化版本）
 
 基于 Three.js 0.170.0 的第一人称生存射击游戏，由原单文件 `index.html` 拆分而来。
-根目录的 `index.html` 是原始单文件版本，同样支持键盘鼠标与手机触屏；本目录是便于阅读、学习和维护的规范 ES Module 工程，两者功能保持同步。
+根目录的 `index.html` 是原始单文件版本，同样支持键盘鼠标、手机触屏与游戏手柄；本目录是便于阅读、学习和维护的规范 ES Module 工程，两者功能保持同步。
 
 ## 运行
 
@@ -37,7 +37,7 @@ src/
     │   ├── noise.js        值噪声 / fbm / 山脊噪声
     │   ├── state.js        引擎运行时状态（renderer / scene / camera / gameTime…）
     │   ├── appState.js     应用状态（gameState / quality）
-    │   └── inputState.js   输入状态（keys / mouse / lookDelta / pointerLocked）
+    │   └── inputState.js   输入状态（keys / mouse / lookDelta / pointerLocked / touchMove / padMove / pad）
     ├── textures/
     │   ├── pbr.js          程序化 PBR 纹理（铝板、混凝土、锈铁、砖墙、沥青…）
     │   └── canvas.js       画布纹理（光晕、烟雾、弹孔、招牌、涂鸦…）
@@ -88,6 +88,7 @@ src/
         ├── menus.js        全屏、指针锁定、开始/暂停/继续/重开
         ├── input.js        鼠标键盘滚轮事件与按钮绑定
         ├── touch.js        触屏操作层：触屏模式检测/切换、虚拟摇杆、视角拖动、触屏动作按钮
+        ├── gamepad.js      手柄支持：轮询 Web Gamepad API，映射移动/视角/射击/瞄准/动作按键
         └── pwa.js          PWA 支持：注册 Service Worker（../sw.js）与“安装应用”按钮
 ```
 

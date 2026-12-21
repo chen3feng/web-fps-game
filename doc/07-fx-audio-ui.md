@@ -1,6 +1,6 @@
 # 07 · 特效、音频与界面交互
 
-相关文件：[fx/particles.js](../src/js/fx/particles.js)、[fx/decals.js](../src/js/fx/decals.js)、[fx/tracers.js](../src/js/fx/tracers.js)、[fx/shells.js](../src/js/fx/shells.js)、[fx/shockRings.js](../src/js/fx/shockRings.js)、[fx/impact.js](../src/js/fx/impact.js)、[fx/explosionFx.js](../src/js/fx/explosionFx.js)、[fx/effects.js](../src/js/fx/effects.js)、[audio/audio.js](../src/js/audio/audio.js)、[ui/hud.js](../src/js/ui/hud.js)、[ui/settings.js](../src/js/ui/settings.js)、[ui/menus.js](../src/js/ui/menus.js)、[ui/input.js](../src/js/ui/input.js)。
+相关文件：[fx/particles.js](../src/js/fx/particles.js)、[fx/decals.js](../src/js/fx/decals.js)、[fx/tracers.js](../src/js/fx/tracers.js)、[fx/shells.js](../src/js/fx/shells.js)、[fx/shockRings.js](../src/js/fx/shockRings.js)、[fx/impact.js](../src/js/fx/impact.js)、[fx/explosionFx.js](../src/js/fx/explosionFx.js)、[fx/effects.js](../src/js/fx/effects.js)、[audio/audio.js](../src/js/audio/audio.js)、[ui/hud.js](../src/js/ui/hud.js)、[ui/settings.js](../src/js/ui/settings.js)、[ui/menus.js](../src/js/ui/menus.js)、[ui/input.js](../src/js/ui/input.js)、[ui/touch.js](../src/js/ui/touch.js)、[ui/gamepad.js](../src/js/ui/gamepad.js)。
 
 ## 1. 粒子系统（`particles.js`）
 
@@ -259,3 +259,23 @@
 - `.qbtns .qbtn` 点击 → `setQuality(b.dataset.q)`；
 - `input[data-role="sens"]` 输入 → `setSensitivity(clamp(parseFloat(value) || 1, 0.2, 3))` + `syncSettingsUI()`；
 - 最后调用一次 `syncSettingsUI()` 初始化界面状态。
+
+### 8.5 手柄（`ui/gamepad.js`）
+
+基于浏览器原生 Web Gamepad API（`navigator.getGamepads()` + `gamepadconnected` / `gamepaddisconnected`），
+无需第三方库；`initGamepad()` 在 `initHUD()` 中调用，`updateGamepad(dt)` 由主循环每帧在状态分支前调用：
+
+- **连接检测**：`gamepadconnected` / `gamepaddisconnected` 与每帧轮询共同维护 `padConnected` 状态，
+  切换 `body.gamepad-connected` 类以在主菜单显示手柄按键说明；断开时清空 `pad` / `padMove`；
+- **摇杆**：`readStick()` 先做径向死区（0.18）再归一化到 0..1；
+  - 左摇杆（axes 0/1）→ `padMove.x / y`（y 取反为前进），与键盘、触屏摇杆在 `updatePlayer()` 中叠加；
+    推到底或按下 L3（button 10）→ `padMove.sprint = true`；
+  - 右摇杆（axes 2/3）→ 直接修改 `player.yaw / player.pitch`（角速度 2.6 / 1.9 rad/s × sensitivity，
+    带 `mag^0.7` 精细曲线），并把位移累加进 `lookDelta` 供武器惯性摆动；
+- **扳机与按键**：RT（button 7）→ `pad.fire`，LT（button 6）→ `pad.ads`（模拟量阈值 0.35），
+  在 `updateWeapons()` 中与 `mouse.left / mouse.right` 取或；A（button 0）→ `pad.jump`，在 `updatePlayer()` 中与空格取或；
+- **动作按键**（按下沿触发，`prevPressed` 记录上一帧状态）：B（1）手雷、X（2）换弹、
+  Y（3）/ RB（5）/ 十字键右（15）下一把武器、LB（4）/ 十字键左（14）上一把武器；
+- **菜单与死亡**：Start（9）在主菜单开始、游戏中暂停、暂停中继续；主菜单按 A 也可开始；
+  阵亡时按 A 立即重生；非 `playing` 状态会清空移动 / 开火 / 瞄准 / 跳跃输入；
+- 手柄不依赖指针锁定，可与键鼠、触屏同时使用。

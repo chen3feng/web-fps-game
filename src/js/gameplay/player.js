@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { clamp, clamp01, lerp, damp, rand } from '../core/utils.js';
 import { EYE_HEIGHT, PLAYER_RADIUS, GRAVITY } from '../core/config.js';
 import { camera, gameTime } from '../core/state.js';
-import { keys, mouse, touchMove } from '../core/inputState.js';
+import { keys, mouse, touchMove, padMove, pad } from '../core/inputState.js';
 import { resolveCircle, circleFree } from '../world/collision.js';
 import { audio } from '../audio/audio.js';
 import { adsT, reloading, throwT, switching, landDip, applyLandingImpact, resetWeaponState } from '../weapons/weaponSystem.js';
@@ -106,11 +106,11 @@ function updatePlayer(dt) {
     return;
   }
   player.invuln = Math.max(0, player.invuln - dt);
-  // 键盘为 -1/0/1，触屏虚拟摇杆为 -1..1 的模拟量，两者叠加后限制在 [-1, 1]
-  const fwdIn = clamp((keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0) + touchMove.y, -1, 1);
-  const strafeIn = clamp((keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0) + touchMove.x, -1, 1);
-  const shift = !!(keys['ShiftLeft'] || keys['ShiftRight'] || touchMove.sprint);
-  const wantSprint = shift && fwdIn > 0 && !mouse.right && !mouse.left && adsT < 0.2 && !reloading && throwT <= 0 && !switching;
+  // 键盘为 -1/0/1，触屏虚拟摇杆与手柄左摇杆为 -1..1 的模拟量，叠加后限制在 [-1, 1]
+  const fwdIn = clamp((keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0) + touchMove.y + padMove.y, -1, 1);
+  const strafeIn = clamp((keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0) + touchMove.x + padMove.x, -1, 1);
+  const shift = !!(keys['ShiftLeft'] || keys['ShiftRight'] || touchMove.sprint || padMove.sprint);
+  const wantSprint = shift && fwdIn > 0 && !mouse.right && !mouse.left && !pad.ads && !pad.fire && adsT < 0.2 && !reloading && throwT <= 0 && !switching;
   player.sprinting = wantSprint && player.grounded;
   const fwdX = -Math.sin(player.yaw), fwdZ = -Math.cos(player.yaw);
   const rightX = Math.cos(player.yaw), rightZ = -Math.sin(player.yaw);
@@ -124,12 +124,13 @@ function updatePlayer(dt) {
   if (reloading) speed *= 0.85;
   player.vel.x = damp(player.vel.x, mx * speed, player.grounded ? 13 : 2.6, dt);
   player.vel.z = damp(player.vel.z, mz * speed, player.grounded ? 13 : 2.6, dt);
-  // 跳跃
-  if (keys['Space'] && player.grounded && !player.jumpLatch) {
+  // 跳跃（空格或手柄 A）
+  const jumpHeld = !!(keys['Space'] || pad.jump);
+  if (jumpHeld && player.grounded && !player.jumpLatch) {
     player.vel.y = 7.6; player.grounded = false; player.jumpLatch = true;
     audio.sfxJump();
   }
-  if (!keys['Space']) player.jumpLatch = false;
+  if (!jumpHeld) player.jumpLatch = false;
   // 重力
   if (!player.grounded || player.vel.y > 0) {
     player.vel.y -= GRAVITY * dt;

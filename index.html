@@ -223,6 +223,11 @@
   body.touch-mode .desktop-keys { display: none; }
   body.touch-mode .touch-keys { display: grid; }
   body.touch-mode .touch-tip { display: block; color: #b08968; }
+  /* 菜单中的手柄说明：检测到手柄时显示 */
+  .pad-keys { display: none; margin-top: 12px; }
+  .pad-tip { display: none; }
+  body.gamepad-connected .pad-keys { display: grid; }
+  body.gamepad-connected .pad-tip { display: block; color: #8fb8d8; }
   body.touch-mode .menu-box { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   body.touch-mode #loading .ld-title { font-size: 34px; letter-spacing: 10px; }
 
@@ -425,6 +430,15 @@
           <b data-i18n="key.grenadeSwitch">手雷 / 切枪</b><span data-i18n="key.rightButtons">屏幕右侧圆形按钮</span>
           <b data-i18n="key.pauseTouch">暂停</b><span data-i18n="key.topCenter">屏幕顶部中间按钮</span>
         </div>
+        <div class="keys pad-keys">
+          <b data-i18n="key.padMove">左摇杆</b><span data-i18n="key.padMoveDesc">移动（推到底自动奔跑）</span>
+          <b data-i18n="key.padLook">右摇杆</b><span data-i18n="key.padLookDesc">转动视角</span>
+          <b data-i18n="key.padTriggers">RT / LT</b><span data-i18n="key.padTriggersDesc">射击 / 瞄准</span>
+          <b data-i18n="key.padFace">A / B</b><span data-i18n="key.padFaceDesc">跳跃 / 手雷（阵亡时 A 重生）</span>
+          <b data-i18n="key.padFace2">X / Y</b><span data-i18n="key.padFace2Desc">换弹 / 切换武器</span>
+          <b data-i18n="key.padBumper">LB / RB</b><span data-i18n="key.padBumperDesc">上一把 / 下一把武器</span>
+          <b data-i18n="key.padStart">Start</b><span data-i18n="key.padStartDesc">开始 / 暂停 / 继续</span>
+        </div>
       </div>
       <div class="card">
         <h3 data-i18n="menu.settings">游戏设置</h3>
@@ -470,6 +484,7 @@
     </div>
     <div class="menu-foot" data-i18n="menu.tip">提示：红色油桶可被引爆并引发连环爆炸；连续击杀可触发补给与炮火覆盖。</div>
     <div class="menu-foot touch-tip" data-i18n="menu.touchTip">触屏提示：横屏游玩体验更佳；左摇杆移动，拖动右屏转动视角，右侧按钮开火 / 瞄准 / 跳跃 / 换弹 / 手雷 / 切枪。</div>
+    <div class="menu-foot pad-tip" data-i18n="menu.padTip">手柄提示：连接后自动识别；左摇杆移动，右摇杆视角，RT 射击，LT 瞄准，A 跳跃，B 手雷，X 换弹，Y 切枪，Start 暂停。</div>
   </div>
 </div>
 
@@ -686,6 +701,20 @@ const STRINGS = {
     'key.grenadeSwitch': '手雷 / 切枪',
     'key.pauseTouch': '暂停',
     'key.topCenter': '屏幕顶部中间按钮',
+    'key.padMove': '左摇杆',
+    'key.padMoveDesc': '移动（推到底自动奔跑）',
+    'key.padLook': '右摇杆',
+    'key.padLookDesc': '转动视角',
+    'key.padTriggers': 'RT / LT',
+    'key.padTriggersDesc': '射击 / 瞄准',
+    'key.padFace': 'A / B',
+    'key.padFaceDesc': '跳跃 / 手雷（阵亡时 A 重生）',
+    'key.padFace2': 'X / Y',
+    'key.padFace2Desc': '换弹 / 切换武器',
+    'key.padBumper': 'LB / RB',
+    'key.padBumperDesc': '上一把 / 下一把武器',
+    'key.padStart': 'Start',
+    'key.padStartDesc': '开始 / 暂停 / 继续',
 
     'menu.settings': '游戏设置',
     'settings.quality': '画质档位',
@@ -713,6 +742,7 @@ const STRINGS = {
     'btn.respawn': '立即重生',
     'menu.tip': '提示：红色油桶可被引爆并引发连环爆炸；连续击杀可触发补给与炮火覆盖。',
     'menu.touchTip': '触屏提示：横屏游玩体验更佳；左摇杆移动，拖动右屏转动视角，右侧按钮开火 / 瞄准 / 跳跃 / 换弹 / 手雷 / 切枪。',
+    'menu.padTip': '手柄提示：连接后自动识别；左摇杆移动，右摇杆视角，RT 射击，LT 瞄准，A 跳跃，B 手雷，X 换弹，Y 切枪，Start 暂停。',
 
     'pause.title': '已暂停',
     'pause.sub': 'PAUSED',
@@ -860,6 +890,20 @@ const STRINGS = {
     'key.grenadeSwitch': 'Grenade / Switch',
     'key.pauseTouch': 'Pause',
     'key.topCenter': 'Top-center button',
+    'key.padMove': 'Left stick',
+    'key.padMoveDesc': 'Move (push to sprint)',
+    'key.padLook': 'Right stick',
+    'key.padLookDesc': 'Look around',
+    'key.padTriggers': 'RT / LT',
+    'key.padTriggersDesc': 'Fire / Aim',
+    'key.padFace': 'A / B',
+    'key.padFaceDesc': 'Jump / Grenade (A respawns when dead)',
+    'key.padFace2': 'X / Y',
+    'key.padFace2Desc': 'Reload / Switch weapon',
+    'key.padBumper': 'LB / RB',
+    'key.padBumperDesc': 'Previous / Next weapon',
+    'key.padStart': 'Start',
+    'key.padStartDesc': 'Start / Pause / Resume',
 
     'menu.settings': 'Settings',
     'settings.quality': 'Quality',
@@ -887,6 +931,7 @@ const STRINGS = {
     'btn.respawn': 'Respawn Now',
     'menu.tip': 'Tip: Red barrels explode and chain-react; kill streaks trigger supplies and artillery support.',
     'menu.touchTip': 'Touch tip: Landscape is recommended; left stick to move, drag the right side to look, right buttons for fire / aim / jump / reload / grenade / switch.',
+    'menu.padTip': 'Gamepad tip: auto-detected; left stick move, right stick look, RT fire, LT aim, A jump, B grenade, X reload, Y switch, Start pause.',
 
     'pause.title': 'PAUSED',
     'pause.sub': 'GAME PAUSED',
@@ -4482,16 +4527,16 @@ function updateWeapons(dt) {
       spawnPlayerGrenade();
     }
   }
-  // 瞄准
+  // 瞄准（鼠标右键或手柄 LT）
   const canAds = !dead && !switching && throwT <= 0 && !player.sprinting && !reloading;
-  const adsTarget = (mouse.right && canAds) ? 1 : 0;
+  const adsTarget = ((mouse.right || pad.ads) && canAds) ? 1 : 0;
   adsT = damp(adsT, adsTarget, adsTarget ? 13 : 11, dt);
   if (adsT < 0.001) adsT = 0;
   // 换弹
   if (reloading) {
     if (def.shellReload) {
       // 霰弹枪可打断换弹开火
-      if (mouse.left && w.mag > 0 && fireCooldown <= 0 && !semiLatch && pumpT <= 0) {
+      if ((mouse.left || pad.fire) && w.mag > 0 && fireCooldown <= 0 && !semiLatch && pumpT <= 0) {
         reloading = false;
       } else {
         reloadT -= dt;
@@ -4520,7 +4565,7 @@ function updateWeapons(dt) {
       if (reloadT <= 0) { reloading = false; reloadStage = 0; }
     }
   } else if (!dead && !switching && throwT <= 0) {
-    const wantFire = mouse.left && (def.auto || !semiLatch);
+    const wantFire = (mouse.left || pad.fire) && (def.auto || !semiLatch);
     if (wantFire && fireCooldown <= 0 && pumpT <= 0) {
       if (w.mag <= 0) {
         if (!emptyClickLatch) {
@@ -4533,7 +4578,7 @@ function updateWeapons(dt) {
       }
     }
   }
-  if (!mouse.left) { emptyClickLatch = false; semiLatch = false; }
+  if (!mouse.left && !pad.fire) { emptyClickLatch = false; semiLatch = false; }
   // 枪口火光点光源衰减
   if (weaponLight) weaponLight.intensity = damp(weaponLight.intensity, 0, 26, dt);
   if (muzzleFlashT > 0) {
@@ -5765,6 +5810,9 @@ function updateEnemies(dt) {
 const keys = {};
 const mouse = { left: false, right: false };
 const touchMove = { x: 0, y: 0, sprint: false }; // 触屏摇杆输入（-1..1，y 正为前进）
+const padMove = { x: 0, y: 0, sprint: false };   // 手柄左摇杆输入（与 touchMove 同构）
+const pad = { fire: false, ads: false, jump: false }; // 手柄按键：开火 / 瞄准 / 跳跃
+let gamepadConnected = false; // 是否检测到手柄
 let touchDevice = false; // 是否为触摸设备
 let touchMode = false;   // 当前是否启用触屏操作模式
 let dead = false;
@@ -5871,10 +5919,10 @@ function updatePlayer(dt) {
     return;
   }
   player.invuln = Math.max(0, player.invuln - dt);
-  const fwdIn = clamp((keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0) + touchMove.y, -1, 1);
-  const strafeIn = clamp((keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0) + touchMove.x, -1, 1);
-  const shift = !!(keys['ShiftLeft'] || keys['ShiftRight'] || touchMove.sprint);
-  const wantSprint = shift && fwdIn > 0 && !mouse.right && !mouse.left && adsT < 0.2 && !reloading && throwT <= 0 && !switching;
+  const fwdIn = clamp((keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0) + touchMove.y + padMove.y, -1, 1);
+  const strafeIn = clamp((keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0) + touchMove.x + padMove.x, -1, 1);
+  const shift = !!(keys['ShiftLeft'] || keys['ShiftRight'] || touchMove.sprint || padMove.sprint);
+  const wantSprint = shift && fwdIn > 0 && !mouse.right && !mouse.left && !pad.ads && !pad.fire && adsT < 0.2 && !reloading && throwT <= 0 && !switching;
   player.sprinting = wantSprint && player.grounded;
   const fwdX = -Math.sin(player.yaw), fwdZ = -Math.cos(player.yaw);
   const rightX = Math.cos(player.yaw), rightZ = -Math.sin(player.yaw);
@@ -5888,12 +5936,13 @@ function updatePlayer(dt) {
   if (reloading) speed *= 0.85;
   player.vel.x = damp(player.vel.x, mx * speed, player.grounded ? 13 : 2.6, dt);
   player.vel.z = damp(player.vel.z, mz * speed, player.grounded ? 13 : 2.6, dt);
-  // 跳跃
-  if (keys['Space'] && player.grounded && !player.jumpLatch) {
+  // 跳跃（空格或手柄 A）
+  const jumpHeld = !!(keys['Space'] || pad.jump);
+  if (jumpHeld && player.grounded && !player.jumpLatch) {
     player.vel.y = 7.6; player.grounded = false; player.jumpLatch = true;
     audio.sfxJump();
   }
-  if (!keys['Space']) player.jumpLatch = false;
+  if (!jumpHeld) player.jumpLatch = false;
   // 重力
   if (!player.grounded || player.vel.y > 0) {
     player.vel.y -= GRAVITY * dt;
@@ -7311,6 +7360,152 @@ function initInput() {
   syncSettingsUI();
 }
 
+/* ---------------- 手柄支持：轮询 Gamepad API（标准映射） ---------------- */
+const PAD_DEADZONE = 0.18;          // 摇杆径向死区
+const PAD_TRIGGER_THRESHOLD = 0.35; // 扳机按下阈值（模拟量）
+const PAD_LOOK_YAW_SPEED = 2.6;     // 灵敏度为 1 时右摇杆满偏的偏航角速度（弧度 / 秒）
+const PAD_LOOK_PITCH_SPEED = 1.9;   // 灵敏度为 1 时右摇杆满偏的俯仰角速度（弧度 / 秒）
+let _padInited = false;
+let _padConnected = false;
+let _padPrevPressed = [];
+
+function getConnectedGamepads() {
+  if (!navigator.getGamepads) return [];
+  const list = navigator.getGamepads();
+  const out = [];
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] && list[i].connected) out.push(list[i]);
+  }
+  return out;
+}
+function clearPadState() {
+  padMove.x = 0; padMove.y = 0; padMove.sprint = false;
+  pad.fire = false; pad.ads = false; pad.jump = false;
+  _padPrevPressed = [];
+}
+function setPadConnected(on) {
+  if (on === _padConnected) return;
+  _padConnected = on;
+  gamepadConnected = on;
+  document.body.classList.toggle('gamepad-connected', on);
+  if (!on) clearPadState();
+}
+function initGamepad() {
+  if (_padInited) return;
+  _padInited = true;
+  window.addEventListener('gamepadconnected', (e) => {
+    setPadConnected(true);
+    console.log('[灰烬镇] 手柄已连接:', e.gamepad && e.gamepad.id);
+  });
+  window.addEventListener('gamepaddisconnected', () => {
+    if (!getConnectedGamepads().length) {
+      setPadConnected(false);
+      console.log('[灰烬镇] 手柄已断开');
+    }
+  });
+  setPadConnected(getConnectedGamepads().length > 0);
+}
+// 返回径向死区归一化后的方向与模长：x/y 为 -1..1（已含模长），mag 为 0..1
+function readPadStick(gp, xAxis, yAxis) {
+  const axes = gp.axes || [];
+  const x = axes[xAxis] || 0;
+  const y = axes[yAxis] || 0;
+  const len = Math.hypot(x, y);
+  if (len <= PAD_DEADZONE) return { x: 0, y: 0, mag: 0 };
+  const mag = clamp((len - PAD_DEADZONE) / (1 - PAD_DEADZONE), 0, 1);
+  return { x: (x / len) * mag, y: (y / len) * mag, mag };
+}
+function updateGamepad(dt) {
+  if (!_padInited) return;
+  const pads = getConnectedGamepads();
+  if (!pads.length) {
+    if (_padConnected) setPadConnected(false);
+    else clearPadState();
+    return;
+  }
+  if (!_padConnected) setPadConnected(true);
+
+  const gp = pads[0];
+  const buttons = gp.buttons || [];
+  const cur = [];
+  for (let i = 0; i < buttons.length; i++) {
+    const b = buttons[i];
+    cur[i] = !!(b && (b.pressed || b.value > 0.5));
+  }
+  const edge = (i) => !!cur[i] && !_padPrevPressed[i];
+  const val = (i) => (buttons[i] ? (buttons[i].value || 0) : 0);
+  const finish = () => { _padPrevPressed = cur; };
+  const releaseInputs = () => {
+    padMove.x = 0; padMove.y = 0; padMove.sprint = false;
+    pad.fire = false; pad.ads = false; pad.jump = false;
+  };
+
+  // Start / Menu：主菜单开始、游戏中暂停、暂停中继续
+  if (edge(9)) {
+    if (gameState === 'playing') pauseGame();
+    else if (gameState === 'paused') resumeGame();
+    else if (gameState === 'menu') startGame();
+    releaseInputs();
+    finish();
+    return;
+  }
+  if (gameState === 'menu') {
+    // 主菜单按 A 也可开始游戏
+    if (edge(0)) startGame();
+    releaseInputs();
+    finish();
+    return;
+  }
+  if (gameState !== 'playing') {
+    releaseInputs();
+    finish();
+    return;
+  }
+  if (dead) {
+    releaseInputs();
+    if (edge(0)) respawnPlayer(); // 阵亡时按 A 立即重生
+    finish();
+    return;
+  }
+
+  // 左摇杆：移动（上为负，取反为前进）；推到底或按下 L3 自动奔跑
+  const ls = readPadStick(gp, 0, 1);
+  padMove.x = ls.x;
+  padMove.y = -ls.y;
+  padMove.sprint = (ls.mag > 0.92 && padMove.y > 0.55) || !!cur[10];
+
+  // 右摇杆：视角（轻微曲线，小幅偏移更精细）
+  const rs = readPadStick(gp, 2, 3);
+  if (rs.mag > 0) {
+    const k = Math.pow(rs.mag, 0.7);
+    const lx = rs.x * k, ly = rs.y * k;
+    const sens = sensitivity;
+    player.yaw -= lx * PAD_LOOK_YAW_SPEED * sens * dt;
+    player.pitch = clamp(player.pitch - ly * PAD_LOOK_PITCH_SPEED * sens * dt, -1.45, 1.45);
+    // 供武器惯性摆动使用（与鼠标位移同单位换算）
+    lookDelta.x += lx * 240 * dt;
+    lookDelta.y += ly * 240 * dt;
+  }
+
+  // 扳机：RT 开火、LT 瞄准（模拟量 + 数字按键都支持）
+  pad.fire = val(7) > PAD_TRIGGER_THRESHOLD || !!cur[7];
+  pad.ads = val(6) > PAD_TRIGGER_THRESHOLD || !!cur[6];
+  // A 跳跃（按住，由 player.jumpLatch 控制每次落地只跳一次）
+  pad.jump = !!cur[0];
+
+  // 动作按键（按下沿触发）
+  if (edge(1)) startGrenadeThrow();            // B / ○：手雷
+  if (edge(2)) startReload();                  // X / □：换弹
+  if (edge(3) || edge(5) || edge(15)) {        // Y / △、RB、十字键右：下一把武器
+    if (weapons.length) switchWeapon((curWeapon + 1) % weapons.length);
+  }
+  if (edge(4) || edge(14)) {                   // LB、十字键左：上一把武器
+    if (weapons.length) switchWeapon((curWeapon - 1 + weapons.length) % weapons.length);
+  }
+
+  finish();
+}
+
 /* ---------------- 触屏操作：检测与切换 / 虚拟摇杆 / 拖动视角 / 动作按钮 ---------------- */
 const TOUCH_PREF_KEY = 'ashen_touch_mode'; // 菜单中的“触屏操作”偏好：auto | on | off
 const TOUCH_LOOK_BASE = 0.0032;            // 触屏视角系数（弧度 / CSS 像素），再乘以灵敏度设置
@@ -7603,6 +7798,7 @@ function initTouchControls() {
 function initHUD() {
   cacheHudEls();
   initInput();
+  initGamepad();
   initTouchControls();
   syncSettingsUI();
 }
@@ -7642,6 +7838,7 @@ function loop() {
   if (!isFinite(dt) || dt <= 0) dt = 0.016;
   dt = Math.min(dt, 0.05); // 限制最大步长，防止切后台后物理爆炸
   if (gameState === 'loading') return;
+  updateGamepad(dt);
   if (gameState === 'menu') {
     gameTime += dt;
     updateMenuCamera(dt);
@@ -7784,9 +7981,11 @@ window.__ashen = {
   get quality() { return quality; },
   get fps() { return _fpsValue; },
   get touchMode() { return touchMode; },
+  get gamepadConnected() { return gamepadConnected; },
   get lang() { return lang; },
   setLangPref, getLang, getLangPref, t,
-  mouse, keys,
+  mouse, keys, pad, padMove,
+  updateGamepad,
   tick: (dt = 1 / 60) => { if (gameState === 'playing') updateGameplay(dt); },
   renderOnce: () => { if (gameState === 'menu') { updateMenuCamera(0.016); updateEffects(0.016); } renderFrame(0.016); },
   startGame, pauseGame, resumeGame, restartGame, respawnPlayer, setQuality,
